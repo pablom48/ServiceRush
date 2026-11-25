@@ -1,0 +1,114 @@
+"""created by Pablo Martinez in Nov 2026
+Universidad Carlos III de Madrid
+"""
+#dimensiones, cuadricula, etc
+ANCHO = 192
+ALTO_TOTAL = 176
+ESCALA = 4
+FPS = 30
+
+ALTO_TABLERO = 32
+ALTO_COCINA = 144
+CASILLA= 16
+FILAS_COCINA = 9
+COLUMNAS_COCINA = 12
+
+#tiempos y pedidos
+DURACIÓN_SERVICIO = 180
+MAX_FALLOS = 3
+MAX_PEDIDOS_ESPERA = 3
+TIEMPO_PRIMER_PEDIDO = 3
+
+#posición inicial de cada chef en (columna, fila)
+POS_INICIAL_01 = (6,2)
+POS_INICIAL_02 = (6,6)
+
+#recetas y toda su información
+RECETAS = {
+    "gazpacho":{
+        "ingredientes": ["tomate_cortado", "cebolla_cortada"],
+        "aparato": "batidora",
+        "puntos": 10,
+        "tiempo": 48,
+        "penalizacion": 5,},
+    "tortilla":{
+        "ingredientes": ["patata_cortada","cebolla_cortada", "huevo"],
+        "aparato": "sarten",
+        "puntos": 12,
+        "tiempo": 60,
+        "penalizacion": 6,},
+    "huevos rotos":{
+        "ingredientes": ["huevo", "chorizo_cortado"],
+        "aparato": "sarten",
+        "puntos": 12,
+        "tiempo": 60,
+        "penalizacion": 6,},
+    }
+
+#ingredientes crudos
+INGREDIENTES = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
+
+#Mapa de la cocina. CE = cebolla, HU = huevo, CH = chorizo, EC = Encimera, TA = Tabla, PA = patata,
+#TO = Tomate, SA = sarten, BA = batidora, PL = pila, EN = entrega, BS = basura, PS = paso, PR = pared
+# SU = suelo
+MAPA_COCINA =[
+    ["CE", "HU", "CH", "EC", "TA", "EC", "BA", "EC", "EC", "EC", "EC", "EN"],  # Fila 0
+    ["SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU"],  # Fila 1
+    ["SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU"],  # Fila 2
+    ["SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU"],  # Fila 3
+    ["PR", "PS", "PR", "PS", "PR", "BS", "PR", "PS", "PR", "PR", "PS", "PR"],  # Fila 4
+    ["SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU"],  # Fila 5
+    ["SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU"],  # Fila 6
+    ["SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU", "SU"],  # Fila 7
+    ["TO", "PA", "EC", "EC", "EC", "TA", "EC", "SA", "EC", "PL", "EC", "EC"]   # Fila 8
+]
+#para tenerlos a mano para hacer los draw, los dibujos de cada estación en coordenadas
+SPRITES_ESTACIONES = {
+    "CE": (0, 144), "HU": (48, 128), "CH": (32, 128), "PA": (16, 144), "TO": (16, 128),
+
+    "SU": (48, 64), "EC": (16, 48), "PS": (0, 80), "PR": (0, 128),
+
+    "BS": (0, 48), "BA": (16, 80), "PL": (48, 80), "SA": (32, 80), "EN": (0, 112), "TA": (0, 80),
+
+}
+
+#aqui los dibujos de los chefs con y sin plato
+SPRITES_CHEFS ={
+    (1, "frente"): (0, 0),
+    (1, "espalda"): (16, 0),
+    (1, "derecha"): (32, 0),
+    (1, "izquierda"): (48, 0),
+    (2, "frente"): (0, 16),
+    (2, "espalda"): (16, 16),
+    (2, "derecha"): (32, 16),
+    (2, "izquierda"): (48, 16),
+}
+SPRITES_CHEFS_PLATO ={
+    (1, "frente"): (64, 0),
+    (1, "espalda"): (80, 0),
+    (1, "derecha"): (96, 0),
+    (1, "izquierda"): (112, 0),
+    (2, "frente"): (64, 16),
+    (2, "espalda"): (80, 16),
+    (2, "derecha"): (96, 16),
+    (2, "izquierda"): (112, 16),
+}
+
+SPRITES_INGREDIENTES ={
+    ("tomate", "crudo"): (0, 32),
+    ("tomate", "cortado"): (16, 96),
+    ("patata", "crudo"): (16, 32),
+    ("patata", "cortado"): (0, 96),
+    ("cebolla", "crudo"): (32, 48),
+    ("cebolla", "cortado"): (32, 96),
+    ("chorizo", "crudo"): (0, 64),
+    ("chorizo", "cortado"): (48, 96),
+    ("huevo", "crudo"): (32, 32)
+}
+
+SPRITES_PLATO = {
+    "vacio": (48, 32),
+    "tortilla": (16, 64),
+    "gazpacho": (48, 48),
+    "huevo": (32, 64),
+}
