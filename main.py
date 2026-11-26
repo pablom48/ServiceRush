@@ -1,16 +1,13 @@
-# This is a sample Python script.
+from Constantes.Constantes import *
+from Clases.Juego import *
+from Clases.Chef import *
+from Clases.Estacion import *
+from Clases.Pedido import*
+from Clases.Ingrediente import*
+from Clases.Plato import*
+import pyxel
 
-# Press ⌃F5 to execute it or replace it with your code.
-# Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
-
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press F9 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+pyxel.init(ANCHO, ALTO_TOTAL, title="Service Rush", fps=FPS, display_scale=ESCALA_PANTALLA)
+pyxel.load("Pyxel/SR.pyxres")
+Juego = Juego()
+pyxel.run(Juego.update, Juego.draw)
