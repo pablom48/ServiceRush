@@ -63,7 +63,7 @@ class Chef:
     def y(self):
         return self.__y
 
-    """creamos el metodo casilla_frontal para saber que tiene delante el chef"""
+    #creamos el metodo casilla_frontal para saber que tiene delante el chef
     @property
     def casilla_frontal(self) -> tuple[int, int]:
         #Calculamos el centro del sprite (16x16) para evitar errores en bordes
@@ -77,13 +77,13 @@ class Chef:
         col_frente = col_actual + self.__direccion[0]
         return (fila_frente, col_frente)
 
-    """Creamos el metodo de movimiento de los chefs. Lee las teclas de dirección, orienta al chef
-    y lo desplaza teniendo en cuenta su zona de juego"""
+    #Creamos el metodo de movimiento de los chefs. Lee las teclas de dirección, orienta al chef
+    #y lo desplaza teniendo en cuenta su zona de juego
     def mover(self):
         velocidad = 2
         dx, dy = 0, 0
         # 1. Selección de controles según el identificador del chef
-        """if self.__id == 1:
+        if self.__id == 1:
             if pyxel.btn(pyxel.KEY_W): dy = -1
             elif pyxel.btn(pyxel.KEY_S): dy = 1
             elif pyxel.btn(pyxel.KEY_A): dx = -1
@@ -92,7 +92,7 @@ class Chef:
             if pyxel.btn(pyxel.KEY_UP): dy = -1
             elif pyxel.btn(pyxel.KEY_DOWN): dy = 1
             elif pyxel.btn(pyxel.KEY_LEFT): dx = -1
-            elif pyxel.btn(pyxel.KEY_RIGHT): dx = 1"""
+            elif pyxel.btn(pyxel.KEY_RIGHT): dx = 1
         # 2. Si se ha pulsado alguna tecla de movimiento
         if dx != 0 or dy != 0:
             # Siempre actualizamos hacia dónde mira, aunque choque con una encimera
@@ -108,7 +108,7 @@ class Chef:
             elif self.__id == 2 and 112 <= nueva_y <= 144:
                 self.__y = nueva_y
 
-    """creamos ahora un metodo para que el chef sepa si el jugador quiere actuar"""
+    #creamos ahora un metodo para que el chef sepa si el jugador quiere actuar
     def quiere_actuar(self) -> bool:
         if self.__id == 1:
             return False
@@ -116,13 +116,22 @@ class Chef:
         #return pyxel.btnp(pyxel.KEY_RSHIFT)
         return False
 
-    """creamos el metodo para dibujar a los cheffs en la casilla que se encuentren"""
+    #creamos el metodo para dibujar a los cheffs en la casilla que se encuentren
     def draw(self):
-        # Ejemplo usando blt(x, y, img_bank, u, v, w, h, colkey)
-        # u y v dependerán de las coordenadas de tu dibujo en el fichero .pyxres
-        u = 0 if self.__id == 1 else 16
-        v = 0
-        #pyxel.blt(self.__x, self.__y, 0, u, v, 16, 16, 0)
-        # Si tiene un objeto en la mano, delegamos su dibujado ligeramente desplazado
-        if self.__objeto_mano is not None:
-            self.__objeto_mano.draw(self.__x, self.__y - 6)
+        if self.__direccion == [0, 1]:
+            orientacion = "frente"
+        elif self.__direccion == [0, -1]:
+            orientacion = "espalda"
+        elif self.__direccion == [1, 0]:
+            orientacion = "derecha"
+        else:
+            orientacion = "izquierda"
+            # Elegimos el diccionario según si lleva algo en la mano o no
+        clave = (self.__id, orientacion)
+        if self.__objeto_mano is None:
+            u, v = SPRITES_CHEFS[clave]
+        else:
+            u, v = SPRITES_CHEFS_PLATO[clave]
+
+        # Dibujamos el sprite (16x16) con el color 0 (negro) como transparente
+        pyxel.blt(self.__x, self.__y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
