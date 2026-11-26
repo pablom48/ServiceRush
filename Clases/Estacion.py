@@ -6,10 +6,11 @@ Universidad Carlos III de Madrid
               #"Entrega", "Basura", "Encimera", "Pared", "Paso"]
 #INGREDIENTES_FIJOS = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
 #plato es un objeto que hay que importar cuando este hecho
+import pyxel
 from Clases.Plato import Plato
 from Constantes.Constantes import *
 class Estacion:
-    def __init__(self, tipo:str, fila:int, columna:int):
+    def __init__(self, tipo:str, fila:int, columna:int, codigo:str):
         if not isinstance(fila, int) or not isinstance(columna, int):
             raise TypeError("La fila y la columna deben de ser enteros")
         if tipo not in ESTACIONES:
@@ -20,6 +21,10 @@ class Estacion:
         self.__ingrediente_fijo = None
         self.__contenido = None
         self.__tiempo_preparacion = None
+        if codigo is None:
+            self.__codigo = tipo
+        else:
+            self.__codigo = codigo
 
     #getter y setter para el tipo de estación
     @property
@@ -97,6 +102,13 @@ class Estacion:
         if tiempo_preparacion is not None and tiempo_preparacion < 0 :
             raise ValueError("el tiempo de preparacion debe ser mayor que 0")
         self.__tiempo_preparacion = tiempo_preparacion
+
+    def dibujar(self, alto_tablero=0):
+        clave = self.__codigo if self.__codigo in SPRITES_ESTACIONES else self.__tipo
+        u, v = SPRITES_ESTACIONES[clave]
+        x = self.__columna * CASILLA
+        y = alto_tablero + self.__fila * CASILLA
+        pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA)
 
     #falta: metodo interactuar
     #falta: metodo draw

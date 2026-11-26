@@ -23,6 +23,9 @@ TIEMPO_PRIMER_PEDIDO = 3
 POS_INICIAL_01 = (6,2)
 POS_INICIAL_02 = (6,6)
 
+RUTA_RECURSOS = "Pyxel/SR.pyxres"
+RUTA_PALETA = "Pyxel/SR.pyxpal"
+
 #recetas y toda su información
 RECETAS = {
     "gazpacho":{
@@ -112,4 +115,29 @@ SPRITES_PLATO = {
     "tortilla": (16, 64),
     "gazpacho": (48, 48),
     "huevo": (32, 64),
+}
+
+CODIGOS_A_TIPO = {
+    "CE": "Cajon",
+    "HU": "Cajon",
+    "CH": "Cajon",
+    "PA": "Cajon",
+    "TO": "Cajon",
+    "TA": "Tabla",
+    "BA": "Batidora",
+    "SA": "Sarten",
+    "PL": "Pila",
+    "EN": "Entrega",
+    "BS": "Basura",
+    "EC": "Encimera",
+    "PR": "Pared",
+    "PS": "Paso",
+}
+
+CODIGOS_A_INGREDIENTE = {
+    "CE": "cebolla",
+    "HU": "huevo",
+    "CH": "chorizo",
+    "PA": "patata",
+    "TO": "tomate",
 }

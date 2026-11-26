@@ -8,6 +8,7 @@ Universidad Carlos III de Madrid
 saber en todo momento si es el chef 1 o 2, luego la posición en x e y por separado, que empiezan cada 
 uno en su casilla in inicial, tambien su dirección que comienza siendo para ambos el centro del 
 tablero, y objeto_mano que nos dice lo que indica"""
+import pyxel
 from Constantes.Constantes import *
 from Clases.Plato import Plato
 class Chef:
@@ -134,4 +135,4 @@ class Chef:
             u, v = SPRITES_CHEFS_PLATO[clave]
 
         # Dibujamos el sprite (16x16) con el color 0 (negro) como transparente
-        pyxel.blt(self.__x, self.__y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+        pyxel.blt(self.__x, self.__y, 0, u, v, CASILLA, CASILLA, 0)
