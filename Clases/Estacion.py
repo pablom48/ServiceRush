@@ -2,11 +2,12 @@
 Universidad Carlos III de Madrid
 """
 #hay que ponerlos en constantes.py
-ESTACIONES = ["Cajon", "Tabla", "Batidora", "Sarten", "Pila",
-              "Entrega", "Basura", "Encimera", "Pared", "Paso"]
-INGREDIENTES_FIJOS = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
+#ESTACIONES = ["Cajon", "Tabla", "Batidora", "Sarten", "Pila",
+              #"Entrega", "Basura", "Encimera", "Pared", "Paso"]
+#INGREDIENTES_FIJOS = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
 #plato es un objeto que hay que importar cuando este hecho
-Plato = ()
+from Clases.Plato import Plato
+from Constantes.Constantes import *
 class Estacion:
     def __init__(self, tipo:str, fila:int, columna:int):
         if not isinstance(fila, int) or not isinstance(columna, int):

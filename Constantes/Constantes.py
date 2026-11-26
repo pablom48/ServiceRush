@@ -47,7 +47,8 @@ RECETAS = {
 
 #ingredientes crudos
 INGREDIENTES = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
-
+ESTACIONES = ["Cajon", "Tabla", "Batidora", "Sarten", "Pila", "Entrega", "Basura", "Encimera", "Pared", "Paso"]
+INGREDIENTES_FIJOS = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
 #Mapa de la cocina. CE = cebolla, HU = huevo, CH = chorizo, EC = Encimera, TA = Tabla, PA = patata,
 #TO = Tomate, SA = sarten, BA = batidora, PL = pila, EN = entrega, BS = basura, PS = paso, PR = pared
 # SU = suelo

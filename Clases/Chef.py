@@ -8,6 +8,8 @@ Universidad Carlos III de Madrid
 saber en todo momento si es el chef 1 o 2, luego la posición en x e y por separado, que empiezan cada 
 uno en su casilla in inicial, tambien su dirección que comienza siendo para ambos el centro del 
 tablero, y objeto_mano que nos dice lo que indica"""
+from Constantes.Constantes import *
+from Clases.Plato import Plato
 class Chef:
     def __init__(self, identificador:int):
         if identificador not in (1, 2):
@@ -15,15 +17,14 @@ class Chef:
         self.__id = identificador
         #en el juego de verdad los numeros tienen que ser constantes fijas de un archivo de constantes
         if identificador == 1:
-            x = 6*16
-            y = 32 + 2*16
+            col_ini, fila_ini = POS_INICIAL_01
+            direccion = [0, 1]
             direccion = [0,1]
         else:
-            x = 6*16
-            y = 32 + 6*16
+            col_ini, fila_ini = POS_INICIAL_02
             direccion = [0, -1]
-        self.__x = x
-        self.__y = y
+        self.__x = col_ini * CASILLA
+        self.__y = ALTO_TABLERO + (fila_ini * CASILLA)
         self.__direccion = direccion
         self.__objeto_mano = None
         #self.__teclas = dict[str, int]()
@@ -51,7 +52,7 @@ class Chef:
     @objeto_mano.setter
     def objeto_mano(self, objeto_mano):
         #cuando esté la clase plato, hay que añadirla aquí v)
-        if objeto_mano is not None and not isinstance(objeto_mano, str ):
+        if objeto_mano is not None and not isinstance(objeto_mano, Plato):
             raise TypeError('El objeto en la mano debe ser un string')
         self.__objeto_mano = objeto_mano
 
@@ -111,10 +112,9 @@ class Chef:
     #creamos ahora un metodo para que el chef sepa si el jugador quiere actuar
     def quiere_actuar(self) -> bool:
         if self.__id == 1:
-            return False
-            #return pyxel.btnp(pyxel.KEY_LSHIFT)
-        #return pyxel.btnp(pyxel.KEY_RSHIFT)
-        return False
+            return pyxel.btnp(pyxel.KEY_LSHIFT)
+        else:
+            return pyxel.btnp(pyxel.KEY_RSHIFT)
 
     #creamos el metodo para dibujar a los cheffs en la casilla que se encuentren
     def draw(self):

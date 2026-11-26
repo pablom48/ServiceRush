@@ -1,7 +1,7 @@
 """created by Pablo Martinez in Nov 2026
 Universidad Carlos III de Madrid
 """
-from Constantes import INGREDIENTES, ESTADOS
+from Constantes.Constantes import *
 class Ingrediente:
     def __init__(self, nombre:str, x:int, y:int):
         if nombre not in INGREDIENTES:

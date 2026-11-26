@@ -8,7 +8,7 @@ class Plato:
 
     def __init__(self, nombre:str):
         self.nombre = nombre
-        self.ingredientesRequeridos = []
+        self.ingredientes_requeridos = []
         self.ingredientes = []
 
     @property
