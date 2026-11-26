@@ -1,0 +1,59 @@
+"""
+Nombre del archivo: Plato.py
+Autor: EYB
+Fecha: 26/11/26
+Carlos III de Madrid
+"""
+class Plato:
+
+    def __init__(self, nombre:str):
+        self.nombre = nombre
+        self.ingredientesRequeridos = []
+        self.ingredientes = []
+
+    @property
+    def nombre(self):
+        return self.__nombre
+
+    @nombre.setter
+    def nombre(self, nuevo_nombre):
+        self.__nombre = nuevo_nombre
+
+    @property
+    def ingredientes(self):
+        return self.__ingredientes
+
+    @ingredientes.setter
+    def ingredientes(self, nueva_lista):
+        self.__ingredientes = []
+        if nueva_lista is not None:
+            for item in nueva_lista:
+                self.__ingredientes.append(item)
+
+    @property
+    def ingredientes_requeridos(self):
+        return self.__ingredientes_requeridos
+
+    @ingredientes_requeridos.setter
+    def ingredientes_requeridos(self, nueva_lista):
+        self.__ingredientes_requeridos = []
+        if nueva_lista is not None:
+            for item in nueva_lista:
+                self.__ingredientes_requeridos.append(item)
+
+    def agregar_ingrediente(self, ingrediente):
+        self.__ingredientes.append(ingrediente)
+
+    def quitar_ingredientes(self):
+        self.__ingredientes = []
+
+    def completo(self):
+        if len(self.__ingredientes) != len(self.__ingredientes_requeridos):
+            return False
+
+        for requerido in self.__ingredientes_requeridos:
+            if requerido not in self.__ingredientes:
+                return False
+
+        return True
+
