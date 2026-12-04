@@ -41,7 +41,7 @@ RECETAS = {
         "tiempo": 60,
         "penalizacion": 6,},
     "huevos rotos":{
-        "ingredientes": ["huevo", "chorizo_cortado"],
+        "ingredientes": ["Patata_cortada","huevo", "chorizo_cortado"],
         "aparato": "sarten",
         "puntos": 12,
         "tiempo": 60,
