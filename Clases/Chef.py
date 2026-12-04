@@ -1,16 +1,11 @@
 """created by Pablo Martinez in Nov 2026
 Universidad Carlos III de Madrid
 """
-#Crear clases para los objetos del proyecto final. Para cada clase crear el metodo init y las
-#propiedades y setters necesarios.
-
-"""Para crear a los chefs he creado las siguientes atributos: primero el identificador para poder
-saber en todo momento si es el chef 1 o 2, luego la posición en x e y por separado, que empiezan cada 
-uno en su casilla in inicial, tambien su dirección que comienza siendo para ambos el centro del 
-tablero, y objeto_mano que nos dice lo que indica"""
+#primero para la clase chef llamamos a todas las constantes y atributos necesarios
 import pyxel
 from Constantes.Constantes import *
 from Clases.Plato import Plato
+#creamos la clase con los atributos en el init
 class Chef:
     def __init__(self, identificador:int):
         if identificador not in (1, 2):
@@ -33,7 +28,6 @@ class Chef:
     @property
     def id(self):
         return self.__id
-
 
     #setter y getter del vector de dirección
     @property
