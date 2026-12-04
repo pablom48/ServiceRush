@@ -64,19 +64,19 @@ class Estacion:
         return self.__contenido
     @contenido.setter
     def contenido(self, nuevo_contenido):
-        #si es uno de estas estaciones no se puede poner nada encima
+        #sacamos error valueerror si no es un cajon
         if self.__tipo in ("Cajon", "Basura", "Entrega", "Pila", "Pared"):
             raise ValueError(f"La estación {self.__tipo} no puede almacenar objetos")
-        #cualquier estacion se puede vaciar
+        #permitimos que cualquier estacion se pueda vaciar
         if nuevo_contenido is None:
             self.__contenido = None
-        #Encimeras y superficies de paso solo aceptan un objeto Plato
+        #hacemos que las  encimeras y superficies de paso solo aceptan un objeto plato
         elif self.__tipo in ("Encimera", "Paso"):
             if not isinstance(nuevo_contenido, Plato):
                 raise TypeError("En encimeras y pasos solo se pueden dejar platos")
             else:
                 self.__contenido = nuevo_contenido
-        #Tablas y aparatos aceptan una lista de Ingredientes (o un str con la receta lista)
+        #las tablas y aparatos aceptan una lista de ingredientes
         elif self.__tipo in ("Tabla", "Batidora", "Sarten"):
             if not isinstance(nuevo_contenido, (list, str)):
                 raise TypeError("En tablas y aparatos solo van listas de ingredientes o recetas")
