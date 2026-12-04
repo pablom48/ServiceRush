@@ -17,6 +17,10 @@ class Plato:
 
     @nombre.setter
     def nombre(self, nuevo_nombre):
+        if not isinstance(nuevo_nombre, str):
+            raise TypeError("El nombre del plato debe ser un string")
+        if nuevo_nombre.strip() == "":
+            raise ValueError("El nombre del plato no puede estar vacío")
         self.__nombre = nuevo_nombre
 
     @property
@@ -25,10 +29,9 @@ class Plato:
 
     @ingredientes.setter
     def ingredientes(self, nueva_lista):
-        self.__ingredientes = []
-        if nueva_lista is not None:
-            for item in nueva_lista:
-                self.__ingredientes.append(item)
+        if not isinstance(nueva_lista, list):
+            raise TypeError("Los ingredientes deben ser una lista")
+        self.__ingredientes = list(nueva_lista)
 
     @property
     def ingredientes_requeridos(self):
@@ -36,12 +39,16 @@ class Plato:
 
     @ingredientes_requeridos.setter
     def ingredientes_requeridos(self, nueva_lista):
+        if not isinstance(nueva_lista, list):
+            raise TypeError("Los ingredientes requeridos deben ser una lista")
         self.__ingredientes_requeridos = []
         if nueva_lista is not None:
             for item in nueva_lista:
                 self.__ingredientes_requeridos.append(item)
 
     def agregar_ingrediente(self, ingrediente):
+        if ingrediente is None:
+            raise ValueError("El ingrediente no puede ser None")
         self.__ingredientes.append(ingrediente)
 
     def quitar_ingredientes(self):

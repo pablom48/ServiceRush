@@ -1,11 +1,6 @@
 """created by Pablo Martinez in Nov 2026
 Universidad Carlos III de Madrid
 """
-#hay que ponerlos en constantes.py
-#ESTACIONES = ["Cajon", "Tabla", "Batidora", "Sarten", "Pila",
-              #"Entrega", "Basura", "Encimera", "Pared", "Paso"]
-#INGREDIENTES_FIJOS = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
-#plato es un objeto que hay que importar cuando este hecho
 import pyxel
 from Clases.Plato import Plato
 from Constantes.Constantes import *
@@ -36,8 +31,8 @@ class Estacion:
             raise ValueError("Tipo no aceptado")
         self.__tipo = tipo
 
-    #Getter y setter de la fila y columna en la que está la estación.
-    #Tupla con la x/y inicial y la final
+    #getter y setter de la fila y columna en la que está la estación.
+    #tupla con la x y la y inicial y la final
     @property
     def fila(self) -> int:
         return self.__fila
@@ -54,20 +49,18 @@ class Estacion:
             return None
     @ingrediente_fijo.setter
     def ingrediente_fijo(self, ingrediente_fijo):
-        if self.__tipo != "Cajon" and ingrediente_fijo is not None:
+        if self.__tipo != "Cajon":
             raise ValueError("Solo los cajones pueden tener un ingrediente fijo")
+        if not isinstance(ingrediente_fijo, str):
+            raise TypeError("El ingrediente del cajon debe ser un string o None")
         if ingrediente_fijo not in INGREDIENTES_FIJOS:
             if ingrediente_fijo is not None:
                 raise ValueError("ingrediente no aceptado")
-        if ingrediente_fijo is not None and not isinstance(ingrediente_fijo, str):
-            raise TypeError("El ingrediente del cajon debe ser un string o None")
         self.__ingrediente_fijo = ingrediente_fijo
 
     #definimos un metodo para asignar un elemento en una casilla si esta puede tener elementos encima
     @property
     def contenido(self):
-        if self.tipo in ("Cajon", "Basura", "Entrega", "Pila", "Pared"):
-            return None
         return self.__contenido
     @contenido.setter
     def contenido(self, nuevo_contenido):
@@ -77,16 +70,20 @@ class Estacion:
         #cualquier estacion se puede vaciar
         if nuevo_contenido is None:
             self.__contenido = None
-            return
         #Encimeras y superficies de paso solo aceptan un objeto Plato
-        if self.__tipo in ("Encimera", "Paso"):
+        elif self.__tipo in ("Encimera", "Paso"):
             if not isinstance(nuevo_contenido, Plato):
                 raise TypeError("En encimeras y pasos solo se pueden dejar platos")
+            else:
+                self.__contenido = nuevo_contenido
         #Tablas y aparatos aceptan una lista de Ingredientes (o un str con la receta lista)
         elif self.__tipo in ("Tabla", "Batidora", "Sarten"):
             if not isinstance(nuevo_contenido, (list, str)):
                 raise TypeError("En tablas y aparatos solo van listas de ingredientes o recetas")
-        self.__contenido = nuevo_contenido
+            else:
+                self.__contenido = nuevo_contenido
+        else:
+            self.__contenido = nuevo_contenido
 
     #definimos un metodo que asigne un tiempo de cocion a las estaciones que lo necesiten
     @property
@@ -104,11 +101,15 @@ class Estacion:
         self.__tiempo_preparacion = tiempo_preparacion
 
     def dibujar(self, alto_tablero=0):
-        clave = self.__codigo if self.__codigo in SPRITES_ESTACIONES else self.__tipo
-        u, v = SPRITES_ESTACIONES[clave]
-        x = self.__columna * CASILLA
-        y = alto_tablero + self.__fila * CASILLA
-        pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA)
+        if self.__codigo in SPRITES_ESTACIONES:
+            clave = self.__codigo
+        else:
+            clave = self.__tipo
 
-    #falta: metodo interactuar
-    #falta: metodo draw
+        dibujo = SPRITES_ESTACIONES[clave]
+        u = dibujo[0]
+        v = dibujo[1]
+        x = self.__columna * CASILLA
+        y_cocina = self.__fila * CASILLA
+        y = y_cocina + alto_tablero
+        pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA)
