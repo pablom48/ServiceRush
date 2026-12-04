@@ -52,12 +52,11 @@ class Chef:
         return self.__objeto_mano
     @objeto_mano.setter
     def objeto_mano(self, objeto_mano):
-        #cuando esté la clase plato, hay que añadirla aquí v)
         if objeto_mano is not None and not isinstance(objeto_mano, Plato):
             raise TypeError('El objeto en la mano debe ser un string')
         self.__objeto_mano = objeto_mano
 
-    #x e y solo tienen getter porque se cambian mediante metodos propios (mover)
+    #x e y solo tienen getter porque se cambian mediante mover
     @property
     def x(self):
         return self.__x
@@ -65,26 +64,21 @@ class Chef:
     def y(self):
         return self.__y
 
-    #creamos el metodo casilla_frontal para saber que tiene delante el chef
-    @property
-    def casilla_frontal(self) -> tuple[int, int]:
-        #Calculamos el centro del sprite (16x16) para evitar errores en bordes
-        centro_x = self.__x + 8
-        centro_y = self.__y + 8
-        #Convertimos píxeles a índices de matriz (restando los 32px del tablero)
-        col_actual = centro_x // 16
-        fila_actual = (centro_y - 32) // 16
-        #Sumamos el vector de dirección [dx, dy] para obtener la casilla adyacente
-        fila_frente = fila_actual + self.__direccion[1]
-        col_frente = col_actual + self.__direccion[0]
-        return (fila_frente, col_frente)
+        # metodo casilla_frontal para saber que tiene delante el chef
+        @property
+        def casilla_frontal(self):
+            columna_actual = x // 16
+            fila_actual = x // 16
+            fila_frente = fila_actual + self.__direccion[1]
+            col_frente = columna_actual + self.__direccion[0]
+            return (fila_frente, col_frente)
 
-    #Creamos el metodo de movimiento de los chefs. Lee las teclas de dirección, orienta al chef
+    #creamos el metodo de movimiento de los chefs. Lee las teclas de dirección, orienta al chef
     #y lo desplaza teniendo en cuenta su zona de juego
     def mover(self):
         velocidad = 2
         dx, dy = 0, 0
-        # 1. Selección de controles según el identificador del chef
+        # seleccionamos los controles según el identificador del chef
         if self.__id == 1:
             if pyxel.btn(pyxel.KEY_W): dy = -1
             elif pyxel.btn(pyxel.KEY_S): dy = 1
@@ -95,16 +89,16 @@ class Chef:
             elif pyxel.btn(pyxel.KEY_DOWN): dy = 1
             elif pyxel.btn(pyxel.KEY_LEFT): dx = -1
             elif pyxel.btn(pyxel.KEY_RIGHT): dx = 1
-        # 2. Si se ha pulsado alguna tecla de movimiento
+        # comprobamos si se ha pulsado alguna tecla de movimiento
         if dx != 0 or dy != 0:
-            # Siempre actualizamos hacia dónde mira, aunque choque con una encimera
+            # siempre actualizamos hacia donde mira aunque choque con una encimera
             self.__direccion = [dx, dy]
             nueva_x = self.__x + dx * velocidad
             nueva_y = self.__y + dy * velocidad
-            # 3. Límites horizontales (válidos para ambos chefs)
+            # limites horizontales (validos para ambos chefs)
             if 0 <= nueva_x <= 176:
                 self.__x = nueva_x
-            # 4. Límites verticales exclusivos de cada zona de suelo
+            # limites verticales exclusivos de cada zona de suelo
             if self.__id == 1 and 48 <= nueva_y <= 80:
                 self.__y = nueva_y
             elif self.__id == 2 and 112 <= nueva_y <= 144:
@@ -127,12 +121,12 @@ class Chef:
             orientacion = "derecha"
         else:
             orientacion = "izquierda"
-            # Elegimos el diccionario según si lleva algo en la mano o no
+        # elegimos el diccionario según si lleva algo en la mano o no
         clave = (self.__id, orientacion)
         if self.__objeto_mano is None:
             u, v = SPRITES_CHEFS[clave]
         else:
             u, v = SPRITES_CHEFS_PLATO[clave]
 
-        # Dibujamos el sprite (16x16) con el color 0 (negro) como transparente
+        # dibujamos el sprite (16x16) con el color 0 (negro) como transparente
         pyxel.blt(self.__x, self.__y, 0, u, v, CASILLA, CASILLA, 0)
