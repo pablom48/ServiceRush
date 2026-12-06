@@ -85,6 +85,25 @@ class Estacion:
         else:
             self.__contenido = nuevo_contenido
 
+    def esta_libre(self):
+        return self.__contenido is None
+
+    def poner_contenido(self, item):
+        if item is None:
+            raise ValueError("El contenido no puede estar vacío")
+        if self.__tipo == "Basura":
+            self.__contenido = None
+            return True
+        if self.__contenido is not None:
+            return False
+        self.__contenido = item
+        return True
+
+    def retirar_contenido(self):
+        item = self.__contenido
+        self.__contenido = None
+        return item
+
     #definimos un metodo que asigne un tiempo de cocion a las estaciones que lo necesiten
     @property
     def tiempo_preparacion(self):

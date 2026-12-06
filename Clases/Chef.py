@@ -21,7 +21,8 @@ class Chef:
         self.__x = col_ini * CASILLA
         self.__y = ALTO_TABLERO + (fila_ini * CASILLA)
         self.__direccion = direccion
-        self.__objeto_mano = None
+        self.__plato_mano = None
+        self.__ingrediente_mano = None
         #self.__teclas = dict[str, int]()
 
     #getter del identificador (sin setter porque no se cambia)
@@ -41,13 +42,30 @@ class Chef:
 
     #setter y getter del objet_mano
     @property
-    def objeto_mano(self):
-        return self.__objeto_mano
-    @objeto_mano.setter
-    def objeto_mano(self, objeto_mano):
-        if objeto_mano is not None and not isinstance(objeto_mano, Plato):
-            raise TypeError('El objeto en la mano debe ser un string')
-        self.__objeto_mano = objeto_mano
+    def plato_mano(self):
+        return self.__plato_mano
+    @plato_mano.setter
+    def plato_mano(self, plato_mano):
+        if plato_mano is not None and not isinstance(plato_mano, Plato):
+            raise TypeError('El objeto en la mano debe ser un Plato')
+        self.__plato_mano = plato_mano
+
+    @property
+    def ingrediente_mano(self):
+        return self.__ingrediente_mano
+
+    @ingrediente_mano.setter
+    def ingrediente_mano(self, nuevo_ingrediente):
+        self.__ingrediente_mano = nuevo_ingrediente
+
+    def lleva_plato(self):
+        return self.__plato is not None
+
+    def lleva_ingrediente(self):
+        return self.__ingrediente_mano is not None
+
+    def manos_libres(self):
+        return self.__plato is None and self.__ingrediente_mano is None
 
     #x e y solo tienen getter porque se cambian mediante mover
     @property
@@ -121,7 +139,7 @@ class Chef:
             orientacion = "izquierda"
         #y tambien en funcion de si llevan plato o no
         tipo = (self.__id, orientacion)
-        if self.__objeto_mano is None:
+        if self.__plato_mano is None and self.__ingrediente_mano is None:
             u, v = SPRITES_CHEFS[tipo]
         else:
             u, v = SPRITES_CHEFS_PLATO[tipo]
