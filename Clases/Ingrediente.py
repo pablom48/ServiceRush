@@ -24,3 +24,23 @@ class Ingrediente:
         if estado not in ESTADOS:
             raise ValueError("El estado no es uno de los permitidos")
         self.__estado = estado
+
+    @property
+    def x(self):
+        return self.__x
+
+    @x.setter
+    def x(self, valor):
+        if not isinstance(valor, int):
+            raise TypeError("x debe ser un número")
+        self.__x = valor
+
+    @property
+    def y(self):
+        return self.__y
+
+    @y.setter
+    def y(self, valor):
+        if not isinstance(valor, int):
+            raise TypeError("y debe ser un número")
+        self.__y = valor

@@ -64,3 +64,41 @@ class Plato:
 
         return True
 
+    def obtener_receta_valida(self, recetas, aparato=None):
+        actuales = []
+        for item in self.__ingredientes:
+            actuales.append(self.__extraer_identificador(item))
+
+        for nombre_receta in recetas:
+            datos = recetas[nombre_receta]
+            requeridos = datos["ingredientes"]
+            aparato_requerido = datos["aparato"]
+
+            aparato_ok = True
+            if aparato is not None and aparato_requerido is not None:
+                if aparato != aparato_requerido:
+                    aparato_ok = False
+
+            longitud_ok = True
+            if len(actuales) != len(requeridos):
+                longitud_ok = False
+
+            coincide = False
+            if aparato_ok and longitud_ok:
+                coincide = True
+                for req in requeridos:
+                    if actuales.count(req) != requeridos.count(req):
+                        coincide = False
+
+            if coincide:
+                return nombre_receta
+
+        return None
+
+    def __extraer_identificador(self, item):
+        if isinstance(item, Ingrediente):
+            if item.estado == "cortado":
+                return item.nombre + "_cortado"
+            return item.nombre
+        return str(item)
+

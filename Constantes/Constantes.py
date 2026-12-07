@@ -49,7 +49,7 @@ RECETAS = {
         "tiempo": 60,
         "penalizacion": 6,},
     "huevos rotos":{
-        "ingredientes": ["Patata_cortada","huevo", "chorizo_cortado"],
+        "ingredientes": ["patata_cortada","huevo", "chorizo_cortado"],
         "aparato": "sarten",
         "puntos": 12,
         "tiempo": 60,
@@ -122,7 +122,7 @@ SPRITES_PLATO = {
     "vacio": (48, 32),
     "tortilla": (16, 64),
     "gazpacho": (48, 48),
-    "huevo": (32, 64),
+    "huevos rotos": (32, 64),
 }
 
 CODIGOS_A_TIPO = {
@@ -149,3 +149,5 @@ CODIGOS_A_INGREDIENTE = {
     "PA": "patata",
     "TO": "tomate",
 }
+
+ESTADOS = ["crudo", "cortado"]

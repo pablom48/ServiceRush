@@ -72,7 +72,7 @@ class Estacion:
             self.__contenido = None
         #hacemos que las  encimeras y superficies de paso solo aceptan un objeto plato
         elif self.__tipo in ("Encimera", "Paso"):
-            if not isinstance(nuevo_contenido, Plato):
+            if not isinstance(nuevo_contenido, (Plato, Ingrediente)):
                 raise TypeError("En encimeras y pasos solo se pueden dejar platos")
             else:
                 self.__contenido = nuevo_contenido

@@ -116,7 +116,7 @@ class Pedido:
         ingredientes_plato_entregado = []
         for item in plato_entregado.ingredientes:
             if isinstance(item, str):
-                ing_entregado.append(item)
+                ingredientes_plato_entregado.append(item)
             else:
                 raise TypeError ("El ingrediente tiene que ser un string")
 

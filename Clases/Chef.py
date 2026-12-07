@@ -59,13 +59,13 @@ class Chef:
         self.__ingrediente_mano = nuevo_ingrediente
 
     def lleva_plato(self):
-        return self.__plato is not None
+        return self.__plato_mano is not None
 
     def lleva_ingrediente(self):
         return self.__ingrediente_mano is not None
 
     def manos_libres(self):
-        return self.__plato is None and self.__ingrediente_mano is None
+        return self.__plato_mano is None and self.__ingrediente_mano is None
 
     #x e y solo tienen getter porque se cambian mediante mover
     @property
@@ -79,7 +79,7 @@ class Chef:
     @property
     def casilla_frontal(self):
         columna_actual = (self.__x + CASILLA //2) // CASILLA
-        fila_actual = (self.__y + CASILLA//2) // CASILLA
+        fila_actual = (self.__y - ALTO_TABLERO + CASILLA // 2) // CASILLA
         fila_frente = fila_actual + self.__direccion[1]
         col_frente = columna_actual + self.__direccion[0]
         return (fila_frente, col_frente)
