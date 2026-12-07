@@ -62,9 +62,9 @@ class Juego:
     def __dibujar_tablero_superior(self):
         pyxel.rect(0,0, ANCHO, ALTO_TABLERO, 11)
         pyxel.line(0, ALTO_TABLERO - 1, ANCHO, ALTO_TABLERO - 1, 9)
-        pyxel.text(3, 3, f'PUNTUACION: {self.__puntuacion}', 16)
-        pyxel.text(3,13, f'FALLOS: {self.__fallos}', 16)
-        pyxel.text(3, 23, f'TIEMPO RESTANTE: {self.__tiempo_restante//30}', 16)
+        pyxel.text(144, 3, f'PTS: {self.__puntuacion}', 16)
+        pyxel.text(144,13, f'ERR: {self.__fallos}', 16)
+        pyxel.text(144, 23, f'TMP: {self.__tiempo_restante//FPS}', 16)
 
     def __dibujar_estaciones(self):
         for fila in range(FILAS_COCINA):

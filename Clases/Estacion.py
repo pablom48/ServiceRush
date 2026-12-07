@@ -137,10 +137,10 @@ class Estacion:
         y = y_cocina + alto_tablero
         pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA)
         if self.__contenido is not None:
-            if self.__contenido == Plato:
+            if isinstance(self.__contenido, Plato):
                 #añadir metodo de dibujar plato
                 return False
-            if self.__contenido in INGREDIENTES:
+            if isinstance(self.__contenido, list):
                 #metodo para dibujar ingredientes
                 return False
 

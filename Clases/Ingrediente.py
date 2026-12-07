@@ -6,15 +6,14 @@ import pyxel
 from Constantes.Constantes import *
 #creamos la clase ingredientes
 class Ingrediente:
-    #en el innit definimos el nombre, el estado (que por default es crudo), y sus coordenadas
-    def __init__(self, nombre:str, x:int, y:int):
+    #en el innit definimos el nombre, el estado (que por default es crudo)
+    #hemos quitado las coordenadas de ingrediente porque nunca van sueltos, solo se usan en dibujar
+    def __init__(self, nombre:str):
         #comprobamos que este en la lista
         if nombre not in INGREDIENTES:
             raise ValueError("El ingrediente no es uno de los permitidos")
         self.__nombre = nombre
         self.__estado = "crudo"
-        self.__x =x
-        self.__y =y
 
     #definimos el getter del nombre (sin setter porque no se puede cambiar)
     @property
@@ -39,4 +38,5 @@ class Ingrediente:
             dibujo = SPRITES_INGREDIENTES[(self.__nombre,self.__estado)]
             u = dibujo[0]
             v = dibujo[1]
-            pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA)
+            #el 0 del final hace que el fondo negro del sprite sea transparente y no tape nada
+            pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA,0)

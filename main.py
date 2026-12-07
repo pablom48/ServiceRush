@@ -12,6 +12,7 @@ class App:
         #el juego carga la clase juego para que funcione el bucle principal
         self.__juego = Juego()
         pyxel.run(self.__juego.actualizar, self.__juego.dibujar)
+    #getter juego
     @property
     def juego(self):
         return self.__juego
