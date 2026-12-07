@@ -85,9 +85,9 @@ class Juego:
     def __actuar(self, chef):
         #sacamos la estacion que tiene delante de casilla frontal
         fila, col = chef.casilla_frontal
-        if 0 >= fila or fila >= FILAS_COCINA:
+        if 0 > fila or fila >= FILAS_COCINA:
             return None
-        if 0 >= col or col >= COLUMNAS_COCINA:
+        if 0 > col or col >= COLUMNAS_COCINA:
             return None
         estacion = self.__tablero[fila][col]
         if estacion is None:
@@ -102,24 +102,24 @@ class Juego:
         if estacion.tipo == "Pila":
             plato = Plato()
             chef.plato_mano = plato
-        if estacion.tipo == "Encimera" or estacion == "Paso":
+        if estacion.tipo == "Encimera" or estacion.tipo == "Paso":
             if not estacion.esta_libre():
                 chef.plato_mano = estacion.retirar_contenido()
         else:
             return None
 
     def __actuar_con_plato(self, chef, estacion):
-        if estacion.tipo == "Encimera" or estacion == "Paso":
+        if estacion.tipo == "Encimera" or estacion.tipo == "Paso":
             if estacion.esta_libre():
                 estacion.poner_contenido(chef.plato_mano)
-                chef.plato_mano.vaciar()
+                chef.plato_mano = None
         if estacion.tipo == "Cajon":
-            if chef.plato_mano.nombre == "Vacio":
+            if chef.plato_mano.nombre == "vacio":
                 if estacion.ingrediente_fijo is not None:
                     ingrediente = Ingrediente(estacion.ingrediente_fijo)
                     chef.plato_mano.agregar_ingrediente(ingrediente)
         if estacion.tipo == "Basura":
-            if chef.plato_mano.nombre == "Vacio" and chef.plato_mano.ingredientes == []:
+            if chef.plato_mano.nombre == "vacio" and chef.plato_mano.ingredientes == []:
                 return None
-            chef.plato_mano = None
+            chef.plato_mano.vaciar()
 
