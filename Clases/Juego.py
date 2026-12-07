@@ -43,10 +43,10 @@ class Juego:
             self.__tiempo_restante -= 1
         self.__chef1.mover()
         self.__chef2.mover()
-        """if self.__chef1.quiere_actuar():
-            self.__accion_contextual_chef(self.__chef1)
+        if self.__chef1.quiere_actuar():
+            self.__actuar(self.__chef1)
         if self.__chef2.quiere_actuar():
-            self.__accion_contextual_chef(self.__chef2)"""
+            self.__actuar(self.__chef2)
 
 
     def dibujar(self):
@@ -55,7 +55,6 @@ class Juego:
         self.__dibujar_estaciones()
         self.__chef1.dibujar()
         self.__chef2.dibujar()
-        self.__dibujar_items_chefs()
         self.__dibujar_tablero_superior()
 
 
@@ -81,136 +80,46 @@ class Juego:
                 y = ALTO_TABLERO + fila * CASILLA
                 pyxel.blt(x, y, 0, suelo_u, suelo_v, CASILLA, CASILLA)
 
-    def __dibujar_items_chefs(self):
-        for chef in (self.__chef1, self.__chef2):
-            if chef.plato_mano is not None:
-                self.__dibujar_item_en_casilla(chef.plato_mano, chef.x, chef.y - 8)
-
-    def __accion_contextual_chef(self, chef):
-        fila_obj, col_obj = chef.casilla_frontal
-        if fila_obj < 0 or fila_obj >= FILAS_COCINA:
-            return
-        if col_obj < 0 or col_obj >= COLUMNAS_COCINA:
-            return
-        if MAPA_COCINA[fila_obj][col_obj] == "SU":
-            return
-
-        estacion = self.__tablero[fila_obj][col_obj]
+    #creamos los metodos para que los chefs actuen con las estaciones
+    #los dividimos en 3, este primero identifica la estacion y elige entre si tiene plato o no
+    def __actuar(self, chef):
+        #sacamos la estacion que tiene delante de casilla frontal
+        fila, col = chef.casilla_frontal
+        if 0 >= fila or fila >= FILAS_COCINA:
+            return None
+        if 0 >= col or col >= COLUMNAS_COCINA:
+            return None
+        estacion = self.__tablero[fila][col]
         if estacion is None:
-            return
+            return None
+        #ahora redirigimos a un metodo u otro en funcion de si tiene objetos en las manos o no el chef
+        if chef.plato_mano is None:
+            self.__actuar_sin_plato(chef, estacion)
+        else:
+            self.__actuar_con_plato(chef, estacion)
 
-        tipo = estacion.tipo
-        x_casilla = col_obj * CASILLA
-        y_casilla = ALTO_TABLERO + fila_obj * CASILLA
-        if chef.manos_libres():
-            if tipo == "Cajon":
-                if estacion.ingrediente_fijo is not None:
-                    chef.ingrediente_mano = Ingrediente(estacion.ingrediente_fijo, x_casilla, y_casilla)
-            elif tipo == "Pila":
-                chef.plato_mano = Plato("vacio", [])
-            elif tipo in ("Batidora", "Sarten"):
-                return
-            elif tipo not in ("Pared", "Entrega", "Basura"):
-                if not estacion.esta_libre():
-                    item = estacion.retirar_contenido()
-                    if isinstance(item, Plato):
-                        chef.plato_mano = item
-                    else:
-                        chef.ingrediente_mano = item
-            return
+    def __actuar_sin_plato(self, chef, estacion):
+        if estacion.tipo == "Pila":
+            plato = Plato()
+            chef.plato_mano = plato
+        if estacion.tipo == "Encimera" or estacion == "Paso":
+            if not estacion.esta_libre():
+                chef.plato_mano = estacion.retirar_contenido()
+        else:
+            return None
 
-        if chef.lleva_ingrediente() and not chef.lleva_plato():
-            if tipo == "Basura":
-                chef.ingrediente_mano = None
-            elif tipo == "Tabla":
-                if estacion.esta_libre():
-                    ing = chef.ingrediente_mano
-                    if isinstance(ing, Ingrediente):
-                        ing.estado = "cortado"
-                        ing.x = x_casilla
-                        ing.y = y_casilla
-                    estacion.poner_contenido([ing])
-                    chef.ingrediente_mano = None
-
-            elif tipo in ("Batidora", "Sarten"):
-                ing = chef.ingrediente_mano
-                if isinstance(ing, Ingrediente):
-                    ing.x = x_casilla
-                    ing.y = y_casilla
-                if estacion.esta_libre():
-                    estacion.poner_contenido([ing])
-                    chef.ingrediente_mano = None
-                elif isinstance(estacion.contenido, list):
-                    estacion.contenido.append(chef.ingrediente_mano)
-                    chef.ingrediente_mano = None
-            elif tipo in ("Encimera", "Paso"):
-                if estacion.esta_libre():
-                    ing = chef.ingrediente_mano
-                    if isinstance(ing, Ingrediente):
-                        ing.x = x_casilla
-                        ing.y = y_casilla
-                    estacion.poner_contenido(ing)
-                    chef.ingrediente_mano = None
-
-            return
-
-        if chef.lleva_plato():
-            plato_chef = chef.plato_mano
-            if tipo == "Basura":
-                plato_chef.quitar_ingredientes()
-                plato_chef.ingredientes_requeridos = []
-                plato_chef.nombre = "vacio"
-            elif tipo in ("Batidora", "Sarten"):
-                if not estacion.esta_libre() and isinstance(estacion.contenido, list):
-                    preparacion = estacion.retirar_contenido()
-                    nombres_prep = []
-                    for elem in preparacion:
-                        if isinstance(elem, Ingrediente):
-                            if elem.estado == "cortado":
-                                nombres_prep.append(elem.nombre + "_cortado")
-                            else:
-                                nombres_prep.append(elem.nombre)
-                        else:
-                            nombres_prep.append(str(elem))
-
-                    plato_temp = Plato("temporal")
-                    plato_temp.ingredientes = nombres_prep
-                    if tipo == "Batidora":
-                        aparato_actual = "batidora"
-
-                    else:
-                        aparato_actual = "sarten"
-                    receta_valida = plato_temp.obtener_receta_valida(RECETAS, aparato_actual)
-                    if receta_valida is not None:
-                        plato_chef.nombre = receta_valida
-                        plato_chef.ingredientes_requeridos = RECETAS[receta_valida]["ingredientes"]
-                        plato_chef.ingredientes = nombres_prep
-
-        elif tipo in ("Encimera", "Paso"):
+    def __actuar_con_plato(self, chef, estacion):
+        if estacion.tipo == "Encimera" or estacion == "Paso":
             if estacion.esta_libre():
-                estacion.poner_contenido(plato_chef)
-                chef.plato_mano = None
+                estacion.poner_contenido(chef.plato_mano)
+                chef.plato_mano.vaciar()
+        if estacion.tipo == "Cajon":
+            if chef.plato_mano.nombre == "Vacio":
+                if estacion.ingrediente_fijo is not None:
+                    ingrediente = Ingrediente(estacion.ingrediente_fijo)
+                    chef.plato_mano.agregar_ingrediente(ingrediente)
+        if estacion.tipo == "Basura":
+            if chef.plato_mano.nombre == "Vacio" and chef.plato_mano.ingredientes == []:
+                return None
+            chef.plato_mano = None
 
-    def __dibujar_item_en_casilla(self, item, x, y):
-        if item is None:
-            return
-
-        if isinstance(item, Plato):
-            clave_plato = item.nombre
-            if clave_plato in SPRITES_PLATO:
-                u, v = SPRITES_PLATO[clave_plato]
-                pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA, 0)
-            return
-
-        if isinstance(item, Ingrediente):
-            clave_ingrediente = (item.nombre, item.estado)
-            if clave_ingrediente in SPRITES_INGREDIENTES:
-                u, v = SPRITES_INGREDIENTES[clave_ingrediente]
-                pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA, 0)
-            return
-
-        if isinstance(item, list):
-            cantidad = len(item)
-            if cantidad > 0:
-                ultimo_item = item[cantidad - 1]
-                self.__dibujar_item_en_casilla(ultimo_item, x, y)

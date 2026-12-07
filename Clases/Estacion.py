@@ -143,3 +143,4 @@ class Estacion:
                 for elemento in self.__contenido:
                     elemento.dibujar(x, y)
 
+

@@ -127,3 +127,6 @@ class Chef:
             u, v = SPRITES_CHEFS_PLATO[tipo]
         #por ultimo los dibujamos en su posicion
         pyxel.blt(self.__x, self.__y, 0, u, v, CASILLA, CASILLA, 0)
+
+        if self.__plato_mano is not None:
+            self.__plato_mano.dibujar(self.__x, self.__y - 8)
