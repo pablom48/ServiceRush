@@ -4,17 +4,20 @@ Autor: EYB
 Fecha: 26/11/26
 Carlos III de Madrid
 """
+#importamos los archivos que necesitamos
+import pyxel
+from Clases.Ingrediente import *
+from Constantes.Constantes import *
+#creamos la clase plato, con un nombre que va a estar vacio de primeras, e "ingredientes" que va a ser el contenido
 class Plato:
+    def __init__(self):
+        self.__nombre = "vacio"
+        self.__ingredientes = []
 
-    def __init__(self, nombre:str):
-        self.nombre = nombre
-        self.ingredientes_requeridos = []
-        self.ingredientes = []
-
+    #getter y setter del nombre, para que solo pueda ser un string
     @property
     def nombre(self):
         return self.__nombre
-
     @nombre.setter
     def nombre(self, nuevo_nombre):
         if not isinstance(nuevo_nombre, str):
@@ -23,82 +26,58 @@ class Plato:
             raise ValueError("El nombre del plato no puede estar vacío")
         self.__nombre = nuevo_nombre
 
+    #getter y setter de ingredientes, que tienen que ser una lista de su contenido (puede ser solo uno)
     @property
     def ingredientes(self):
         return self.__ingredientes
-
     @ingredientes.setter
-    def ingredientes(self, nueva_lista):
-        if not isinstance(nueva_lista, list):
+    def ingredientes(self, lista):
+        if not isinstance(lista, list):
             raise TypeError("Los ingredientes deben ser una lista")
-        self.__ingredientes = list(nueva_lista)
+        self.__ingredientes = list(lista)
 
-    @property
-    def ingredientes_requeridos(self):
-        return self.__ingredientes_requeridos
-
-    @ingredientes_requeridos.setter
-    def ingredientes_requeridos(self, nueva_lista):
-        if not isinstance(nueva_lista, list):
-            raise TypeError("Los ingredientes requeridos deben ser una lista")
-        self.__ingredientes_requeridos = []
-        if nueva_lista is not None:
-            for item in nueva_lista:
-                self.__ingredientes_requeridos.append(item)
-
-    def agregar_ingrediente(self, ingrediente):
-        if ingrediente is None:
-            raise ValueError("El ingrediente no puede ser None")
-        self.__ingredientes.append(ingrediente)
-
-    def quitar_ingredientes(self):
-        self.__ingredientes = []
-
-    def completo(self):
-        if len(self.__ingredientes) != len(self.__ingredientes_requeridos):
+    #creamos un metodo para saber si el plato esta vacío o no
+    def esta_vacio(self):
+        if self.__nombre == "vacio" and self.__ingredientes == []:
+            return True
+        else:
             return False
+    #creamos un metodo para saber si el plato tiene una receta ya terminada o no
+    def tiene_receta(self):
+        if self.__nombre in RECETAS:
+            return True
+        else:
+            return False
+    #creamos un metodo para que añada los ingredientes al plato
+    def agregar_ingrediente(self, ingrediente):
+        if isinstance(ingrediente, Ingrediente):
+            self.__ingredientes.append(ingrediente)
+        else:
+            raise TypeError ("no es un ingrediente")
 
-        for requerido in self.__ingredientes_requeridos:
-            if requerido not in self.__ingredientes:
-                return False
-
-        return True
-
-    def obtener_receta_valida(self, recetas, aparato=None):
-        actuales = []
-        for item in self.__ingredientes:
-            actuales.append(self.__extraer_identificador(item))
-
-        for nombre_receta in recetas:
-            datos = recetas[nombre_receta]
-            requeridos = datos["ingredientes"]
-            aparato_requerido = datos["aparato"]
-
-            aparato_ok = True
-            if aparato is not None and aparato_requerido is not None:
-                if aparato != aparato_requerido:
-                    aparato_ok = False
-
-            longitud_ok = True
-            if len(actuales) != len(requeridos):
-                longitud_ok = False
-
-            coincide = False
-            if aparato_ok and longitud_ok:
-                coincide = True
-                for req in requeridos:
-                    if actuales.count(req) != requeridos.count(req):
-                        coincide = False
-
-            if coincide:
-                return nombre_receta
-
+    def vaciar(self):
+        self.__ingredientes = []
+        self.__nombre = "vacio"
+    def comprobar_receta(self,aparato):
+        actuales =[]
+        for objeto in self.__ingredientes:
+            actuales.append((objeto.nombre, objeto.estado))
+        for nombre in RECETAS:
+            if aparato == RECETAS[nombre]["aparato"]:
+                if sorted(actuales) == sorted(RECETAS[nombre]["ingredientes"]):
+                    return nombre
         return None
 
-    def __extraer_identificador(self, item):
-        if isinstance(item, Ingrediente):
-            if item.estado == "cortado":
-                return item.nombre + "_cortado"
-            return item.nombre
-        return str(item)
+    def dibujar(self,x , y):
+        if self.__nombre in RECETAS or self.__nombre == "estropeado":
+            u = SPRITES_PLATO[self.__nombre][0]
+            v = SPRITES_PLATO[self.__nombre][1]
+            pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA, 0)
+        if self.__nombre == "vacio":
+            if isinstance(self.__ingredientes, list):
+                u = SPRITES_PLATO["vacio"][0]
+                v = SPRITES_PLATO["vacio"][1]
+                pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA, 0)
+            for i in self.__ingredientes:
+                i.dibujar(x,y)
 

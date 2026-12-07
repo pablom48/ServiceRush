@@ -124,6 +124,7 @@ SPRITES_PLATO = {
     "tortilla": (16, 64),
     "gazpacho": (48, 48),
     "huevos rotos": (32, 64),
+    "estropeado": (32,144)
 }
 
 CODIGOS_A_TIPO = {
@@ -150,6 +151,6 @@ CODIGOS_A_INGREDIENTE = {
     "PA": "patata",
     "TO": "tomate",
 }
-
+ESTADOS_PEDIDO = ["activo","completado","caducado"]
 ESTADOS = ["crudo", "cortado","triturado","cocinado"]
 PUEDE_CORTAR = ["chorizo","patata","cebolla","tomate"]

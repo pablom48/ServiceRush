@@ -138,9 +138,8 @@ class Estacion:
         pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA)
         if self.__contenido is not None:
             if isinstance(self.__contenido, Plato):
-                #añadir metodo de dibujar plato
-                return False
+                self.__contenido.dibujar(x, y)
             if isinstance(self.__contenido, list):
-                #metodo para dibujar ingredientes
-                return False
+                for elemento in self.__contenido:
+                    elemento.dibujar(x, y)
 
