@@ -11,7 +11,6 @@ class Chef:
         if identificador not in (1, 2):
             raise ValueError('El identificador debe ser 1 o 2')
         self.__id = identificador
-        #en el juego de verdad los numeros tienen que ser constantes fijas de un archivo de constantes
         if identificador == 1:
             col_ini, fila_ini = POS_INICIAL_01
             direccion = [0,1]
@@ -22,8 +21,6 @@ class Chef:
         self.__y = ALTO_TABLERO + (fila_ini * CASILLA)
         self.__direccion = direccion
         self.__plato_mano = None
-        self.__ingrediente_mano = None
-        #self.__teclas = dict[str, int]()
 
     #getter del identificador (sin setter porque no se cambia)
     @property
@@ -50,23 +47,6 @@ class Chef:
             raise TypeError('El objeto en la mano debe ser un Plato')
         self.__plato_mano = plato_mano
 
-    @property
-    def ingrediente_mano(self):
-        return self.__ingrediente_mano
-
-    @ingrediente_mano.setter
-    def ingrediente_mano(self, nuevo_ingrediente):
-        self.__ingrediente_mano = nuevo_ingrediente
-
-    def lleva_plato(self):
-        return self.__plato_mano is not None
-
-    def lleva_ingrediente(self):
-        return self.__ingrediente_mano is not None
-
-    def manos_libres(self):
-        return self.__plato_mano is None and self.__ingrediente_mano is None
-
     #x e y solo tienen getter porque se cambian mediante mover
     @property
     def x(self):
@@ -89,33 +69,35 @@ class Chef:
         dx, dy = 0, 0
         #elegimos las teclas en función del cheff que sea
         if self.__id ==1:
-            if pyxel.btn(pyxel.KEY_W): dy = -1
-            elif pyxel.btn(pyxel.KEY_S): dy = 1
-            elif pyxel.btn(pyxel.KEY_A): dx = -1
-            elif pyxel.btn(pyxel.KEY_D):dx = 1
+            if pyxel.btn(pyxel.KEY_W):
+                dy = -1
+            elif pyxel.btn(pyxel.KEY_S):
+                dy = 1
+            elif pyxel.btn(pyxel.KEY_A):
+                dx = -1
+            elif pyxel.btn(pyxel.KEY_D):
+                dx = 1
         else:
-            if pyxel.btn(pyxel.KEY_UP):  dy = -1
-            elif pyxel.btn(pyxel.KEY_DOWN): dy = 1
-            elif pyxel.btn(pyxel.KEY_LEFT): dx = -1
-            elif pyxel.btn(pyxel.KEY_RIGHT): dx = 1
+            if pyxel.btn(pyxel.KEY_UP):
+                dy = -1
+            elif pyxel.btn(pyxel.KEY_DOWN):
+                dy = 1
+            elif pyxel.btn(pyxel.KEY_LEFT):
+                dx = -1
+            elif pyxel.btn(pyxel.KEY_RIGHT):
+                dx = 1
         #ahora establecemos los limites del tablero, si se va a salir no se mueve
-        if self.__id ==1:
-            if (dx != 0 or dy != 0):
-                self.__direccion = [dx, dy]
-                nueva_x = self.__x + dx * VELOCIDAD
-                nueva_y = self.__y + dy * VELOCIDAD
-                #para que no parezca que la hitbox del chef es mayor que su dibujo en los bordes le damos 4 pixeles de concesion
-                if (0-4)<= nueva_x <= (LIMITE_LATERAL + 4):
-                    self.__x = nueva_x
+        if (dx != 0 or dy != 0):
+            self.__direccion = [dx, dy]
+            nueva_x = self.__x + dx * VELOCIDAD
+            nueva_y = self.__y + dy * VELOCIDAD
+            #para que no parezca que la hitbox del chef es mayor que su dibujo en los bordes le damos 4 pixeles de concesion
+            if (0-4)<= nueva_x <= (LIMITE_LATERAL + 4):
+                self.__x = nueva_x
+            if self.__id == 1:
                 if LIMITE_INFERIOR_UNO <= nueva_y <= LIMITE_SUPERIOR_UNO:
                     self.__y = nueva_y
-        else:
-            if (dx != 0 or dy != 0):
-                self.__direccion = [dx, dy]
-                nueva_x = self.__x + dx * VELOCIDAD
-                nueva_y = self.__y + dy * VELOCIDAD
-                if (0-4)<= nueva_x <= (LIMITE_LATERAL + 4):
-                    self.__x = nueva_x
+            else:
                 if LIMITE_INFERIOR_DOS <= nueva_y <= LIMITE_SUPERIOR_DOS:
                     self.__y = nueva_y
 
@@ -127,7 +109,7 @@ class Chef:
             return pyxel.btnp(pyxel.KEY_RSHIFT)
 
     #creamos el metodo para dibujar a los cheffs en la casilla que se encuentren
-    def draw(self):
+    def dibujar(self):
         #elegimos el dibujo en funcion de la direccion
         if self.__direccion == [0, 1]:
             orientacion = "frente"
@@ -139,7 +121,7 @@ class Chef:
             orientacion = "izquierda"
         #y tambien en funcion de si llevan plato o no
         tipo = (self.__id, orientacion)
-        if self.__plato_mano is None and self.__ingrediente_mano is None:
+        if self.__plato_mano is None:
             u, v = SPRITES_CHEFS[tipo]
         else:
             u, v = SPRITES_CHEFS_PLATO[tipo]

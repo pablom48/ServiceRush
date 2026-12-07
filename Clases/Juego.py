@@ -16,7 +16,11 @@ class Juego:
         self.__tablero = []
         self.__chef1 = Chef(1)
         self.__chef2 = Chef(2)
-
+        self.__puntuacion = 0
+        self.__fallos = 0
+        self.__tiempo_restante = DURACION_SERVICIO*FPS
+        self.__nivel_actual = 1
+        self.__pedidos_espera = []
         for fila in range(FILAS_COCINA):
             fila_actual = []
             for col in range(COLUMNAS_COCINA):
@@ -34,32 +38,33 @@ class Juego:
     @property
     def tablero(self):
         return self.__tablero
-
     def actualizar(self):
+        if self.__tiempo_restante > 0:
+            self.__tiempo_restante -= 1
         self.__chef1.mover()
         self.__chef2.mover()
-
-        if self.__chef1.quiere_actuar():
+        """if self.__chef1.quiere_actuar():
             self.__accion_contextual_chef(self.__chef1)
         if self.__chef2.quiere_actuar():
-            self.__accion_contextual_chef(self.__chef2)
+            self.__accion_contextual_chef(self.__chef2)"""
+
 
     def dibujar(self):
         pyxel.cls(0) # para limpiar la pantalla(si no salia el dibujo mal)
-        self.__dibujar_tablero_superior()
         self.__dibujar_suelo_cocina()
         self.__dibujar_estaciones()
-        self.__chef1.draw()
-        self.__chef2.draw()
+        self.__chef1.dibujar()
+        self.__chef2.dibujar()
         self.__dibujar_items_chefs()
+        self.__dibujar_tablero_superior()
+
 
     def __dibujar_tablero_superior(self):
-        suelo_u, suelo_v = SPRITES_ESTACIONES["SU"]
-        for fila in range(FILAS_COCINA):
-            for col in range(COLUMNAS_COCINA):
-                x = col * CASILLA
-                y = ALTO_TABLERO + fila * CASILLA
-                pyxel.blt(x, y,0, suelo_u, suelo_v, CASILLA, CASILLA)
+        pyxel.rect(0,0, ANCHO, ALTO_TABLERO, 11)
+        pyxel.line(0, ALTO_TABLERO - 1, ANCHO, ALTO_TABLERO - 1, 9)
+        pyxel.text(3, 3, f'PUNTUACION: {self.__puntuacion}', 16)
+        pyxel.text(3,13, f'FALLOS: {self.__fallos}', 16)
+        pyxel.text(3, 23, f'TIEMPO RESTANTE: {self.__tiempo_restante//30}', 16)
 
     def __dibujar_estaciones(self):
         for fila in range(FILAS_COCINA):
@@ -80,8 +85,6 @@ class Juego:
         for chef in (self.__chef1, self.__chef2):
             if chef.plato_mano is not None:
                 self.__dibujar_item_en_casilla(chef.plato_mano, chef.x, chef.y - 8)
-            elif chef.ingrediente_mano is not None:
-                self.__dibujar_item_en_casilla(chef.ingrediente_mano, chef.x, chef.y - 8)
 
     def __accion_contextual_chef(self, chef):
         fila_obj, col_obj = chef.casilla_frontal

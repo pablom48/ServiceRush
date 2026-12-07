@@ -22,10 +22,12 @@ LIMITE_SUPERIOR_DOS = 144
 LIMITE_LATERAL = 176
 
 #tiempos y pedidos
-DURACIÓN_SERVICIO = 180
+DURACION_SERVICIO = 180
 MAX_FALLOS = 3
 MAX_PEDIDOS_ESPERA = 3
 TIEMPO_PRIMER_PEDIDO = 3
+PEDIDOS_NIVEL_INICIAL = 4
+
 
 #posición inicial de cada chef en (columna, fila)
 POS_INICIAL_01 = (6,2)
@@ -37,19 +39,19 @@ RUTA_PALETA = "Pyxel/SR.pyxpal"
 #recetas y toda su información
 RECETAS = {
     "gazpacho":{
-        "ingredientes": ["tomate_cortado", "cebolla_cortada"],
+        "ingredientes": [("tomate","cortado"), ("cebolla","cortado")],
         "aparato": "batidora",
         "puntos": 10,
         "tiempo": 48,
         "penalizacion": 5,},
     "tortilla":{
-        "ingredientes": ["patata_cortada","cebolla_cortada", "huevo"],
+        "ingredientes": [("patata","cortado"),("cebolla","cortado"), ("huevo","crudo")],
         "aparato": "sarten",
         "puntos": 12,
         "tiempo": 60,
         "penalizacion": 6,},
     "huevos rotos":{
-        "ingredientes": ["patata_cortada","huevo", "chorizo_cortado"],
+        "ingredientes": [("patata","cortado"),("huevo","crudo"), ("chorizo","cortado")],
         "aparato": "sarten",
         "puntos": 12,
         "tiempo": 60,
@@ -59,7 +61,6 @@ RECETAS = {
 #ingredientes crudos
 INGREDIENTES = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
 ESTACIONES = ["Cajon", "Tabla", "Batidora", "Sarten", "Pila", "Entrega", "Basura", "Encimera", "Pared", "Paso"]
-INGREDIENTES_FIJOS = ["cebolla", "huevo", "chorizo", "tomate", "patata"]
 #Mapa de la cocina. CE = cebolla, HU = huevo, CH = chorizo, EC = Encimera, TA = Tabla, PA = patata,
 #TO = Tomate, SA = sarten, BA = batidora, PL = pila, EN = entrega, BS = basura, PS = paso, PR = pared
 # SU = suelo
@@ -150,4 +151,5 @@ CODIGOS_A_INGREDIENTE = {
     "TO": "tomate",
 }
 
-ESTADOS = ["crudo", "cortado"]
+ESTADOS = ["crudo", "cortado","triturado","cocinado"]
+PUEDE_CORTAR = ["chorizo","patata","cebolla","tomate"]

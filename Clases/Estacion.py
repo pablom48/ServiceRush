@@ -3,6 +3,7 @@ Universidad Carlos III de Madrid
 """
 import pyxel
 from Clases.Plato import Plato
+from Clases.Ingrediente import *
 from Constantes.Constantes import *
 class Estacion:
     def __init__(self, tipo:str, fila:int, columna:int, codigo:str):
@@ -51,10 +52,10 @@ class Estacion:
     def ingrediente_fijo(self, ingrediente_fijo):
         if self.__tipo != "Cajon":
             raise ValueError("Solo los cajones pueden tener un ingrediente fijo")
-        if not isinstance(ingrediente_fijo, str):
-            raise TypeError("El ingrediente del cajon debe ser un string o None")
-        if ingrediente_fijo not in INGREDIENTES_FIJOS:
-            if ingrediente_fijo is not None:
+        if ingrediente_fijo is not None:
+            if not isinstance(ingrediente_fijo, str):
+                raise TypeError("El ingrediente del cajon debe ser un string o None")
+            if ingrediente_fijo not in INGREDIENTES:
                 raise ValueError("ingrediente no aceptado")
         self.__ingrediente_fijo = ingrediente_fijo
 
@@ -72,7 +73,7 @@ class Estacion:
             self.__contenido = None
         #hacemos que las  encimeras y superficies de paso solo aceptan un objeto plato
         elif self.__tipo in ("Encimera", "Paso"):
-            if not isinstance(nuevo_contenido, (Plato, Ingrediente)):
+            if not isinstance(nuevo_contenido, (Plato)):
                 raise TypeError("En encimeras y pasos solo se pueden dejar platos")
             else:
                 self.__contenido = nuevo_contenido
@@ -82,27 +83,29 @@ class Estacion:
                 raise TypeError("En tablas y aparatos solo van listas de ingredientes o recetas")
             else:
                 self.__contenido = nuevo_contenido
-        else:
-            self.__contenido = nuevo_contenido
 
+    #ahora creamos un metodo para saber si la estacion tiene contenido (un plato)
     def esta_libre(self):
         return self.__contenido is None
-
-    def poner_contenido(self, item):
-        if item is None:
+    #y otro metodo con el que ponemos el plato encima de las estaciones
+    def poner_contenido(self, objeto):
+        if objeto is None:
             raise ValueError("El contenido no puede estar vacío")
+        #si es la basura, simplemente nos cargamos el contenido
         if self.__tipo == "Basura":
             self.__contenido = None
             return True
+        #si no, comprobamos que no haya contenido y luego lo pone o no
         if self.__contenido is not None:
             return False
-        self.__contenido = item
+        #aqui no puede estar el atributo en privado porque daba error (no pasaba por el setter)
+        self.contenido = objeto
         return True
-
+    #también tenemos que crear el metodo para coger el contenido de una estación
     def retirar_contenido(self):
-        item = self.__contenido
+        objeto = self.__contenido
         self.__contenido = None
-        return item
+        return objeto
 
     #definimos un metodo que asigne un tiempo de cocion a las estaciones que lo necesiten
     @property
@@ -119,6 +122,7 @@ class Estacion:
             raise ValueError("el tiempo de preparacion debe ser mayor que 0")
         self.__tiempo_preparacion = tiempo_preparacion
 
+    #y el metodo con el que dibujamos todas las estaciones, en funcion del codigo que le hemos asignado a cada
     def dibujar(self, alto_tablero=0):
         if self.__codigo in SPRITES_ESTACIONES:
             clave = self.__codigo
@@ -132,3 +136,11 @@ class Estacion:
         y_cocina = self.__fila * CASILLA
         y = y_cocina + alto_tablero
         pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA)
+        if self.__contenido is not None:
+            if self.__contenido == Plato:
+                #añadir metodo de dibujar plato
+                return False
+            if self.__contenido in INGREDIENTES:
+                #metodo para dibujar ingredientes
+                return False
+
