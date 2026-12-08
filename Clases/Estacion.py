@@ -139,6 +139,12 @@ class Estacion:
         if self.__contenido is not None:
             if isinstance(self.__contenido, Plato):
                 self.__contenido.dibujar(x, y)
+            if isinstance(self.__contenido, str):
+                if self.__contenido in SPRITES_RECETAS:
+                    receta = SPRITES_RECETAS[self.__contenido]
+                    u = receta[0]
+                    v = receta[1]
+                    pyxel.blt(x, y,0, u, v, CASILLA, CASILLA, 0)
             if isinstance(self.__contenido, list):
                 desplazamiento = 0
                 for elemento in self.__contenido:  #hacemos un desplazamiento del dibujo, porque sino no se veían los ingredientes cortados

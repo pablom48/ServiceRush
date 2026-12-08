@@ -126,6 +126,13 @@ SPRITES_PLATO = {
     "huevos rotos": (32, 64),
     "estropeado": (32,144)
 }
+SPRITES_RECETAS = {
+    "gazpacho": (64, 96),
+    "huevos_rotos": (80, 96),
+    "tortilla": (96, 96),
+    "estropeado": (112,96)
+
+}
 
 CODIGOS_A_TIPO = {
     "CE": "Cajon",

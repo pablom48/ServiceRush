@@ -113,43 +113,60 @@ class Juego:
             if estacion.esta_libre():
                 estacion.poner_contenido(chef.plato_mano)
                 chef.plato_mano = None
-        if estacion.tipo == "Cajon":
+            else:
+                if estacion.contenido.nombre == "vacio":
+                    for i in chef.plato_mano.ingredientes:
+                        estacion.contenido.agregar_ingrediente(i)
+                    chef.plato_mano.vaciar()
+
+        elif estacion.tipo == "Cajon":
             if chef.plato_mano.nombre == "vacio":
                 if estacion.ingrediente_fijo is not None:
                     ingrediente = Ingrediente(estacion.ingrediente_fijo)
                     chef.plato_mano.agregar_ingrediente(ingrediente)
-        if estacion.tipo == "Basura":
+        elif estacion.tipo == "Basura":
             if chef.plato_mano.nombre == "vacio" and chef.plato_mano.ingredientes == []:
                 return None
             chef.plato_mano.vaciar()
 
-        if estacion.tipo == "Tabla":
-            if estacion.esta_libre():
-                cortados = []
-                restantes = []
-                for elem in chef.plato_mano.ingredientes:
-                    if isinstance(elem, Ingrediente) and elem.nombre in PUEDE_CORTAR:
-                        elem.estado = "cortado"
-                        cortados.append(elem)
-                    else:
-                        restantes.append(elem)
-                if len(cortados) > 0:
-                    estacion.poner_contenido(cortados)
-                    chef.plato_mano.ingredientes = restantes
-            elif not estacion.esta_libre() and chef.plato_mano.esta_vacio():
-                contenido_tabla = estacion.retirar_contenido()
-                if isinstance(contenido_tabla, list):
-                    for elem in contenido_tabla:
-                        if isinstance(elem, Ingrediente):
-                            chef.plato_mano.agregar_ingrediente(elem)
-        if estacion.tipo == "Batidora" or estacion.tipo == "Sarten":
+        elif estacion.tipo == "Tabla":
+            self.__usar_tabla(chef, estacion)
+
+        elif estacion.tipo == "Batidora" or estacion.tipo == "Sarten":
+            self.__usar_aparato(chef, estacion)
+    def __usar_tabla(self, chef, estacion):
+        if estacion.esta_libre():
             if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:
-                if estacion.tipo == "Batidora":
-                    aparato = "batidora"
-                else:
-                    aparato = "sarten"
-                receta = chef.plato_mano.comprobar_receta(aparato)
-                if receta is not None:
-                    chef.plato_mano.nombre = receta
-                    chef.plato_mano.ingredientes = []
+                en_tabla = []
+                for elemento in chef.plato_mano.ingredientes:
+                    if elemento.nombre in PUEDE_CORTAR:
+                        elemento.estado = "cortado"
+                    en_tabla.append(elemento)
+                estacion.poner_contenido(en_tabla)
+                chef.plato_mano.vaciar()
+        elif not estacion.esta_libre() and chef.plato_mano.esta_vacio():
+            contenido_tabla = estacion.retirar_contenido()
+            if isinstance(contenido_tabla, list):
+                for elem in contenido_tabla:
+                    if isinstance(elem, Ingrediente):
+                        chef.plato_mano.agregar_ingrediente(elem)
+
+    def __usar_aparato(self, chef, estacion):
+            if estacion.esta_libre():
+                if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:
+                    if estacion.tipo == "Batidora":
+                        aparato = "batidora"
+                    else:
+                        aparato = "sarten"
+                    receta = chef.plato_mano.comprobar_receta(aparato)
+                    if receta is not None:
+                        estacion.poner_contenido(receta)
+                        chef.plato_mano.ingredientes = []
+                    if receta is None:
+                        estacion.poner_contenido("estropeado")
+                        chef.plato_mano.ingredientes = []
+            else:
+                if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) == 0:
+                    chef.plato_mano.nombre = estacion.contenido
+                    estacion.retirar_contenido()
 
