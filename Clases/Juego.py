@@ -112,12 +112,14 @@ class Juego:
             if self.__siguiente_pedido > 0:
                 self.__siguiente_pedido -= 1
             if self.__siguiente_pedido == 0 and len(self.__pedidos_espera) < MAX_PEDIDOS_ESPERA:
-                #tuvimos que buscar una forma mas corta de hacer esto para no usar un bucle y entontramos estos comandos:
+                #tuvimos que buscar una forma mas corta de hacer esto
+                # para no usar un bucle y entontramos estos comandos:
                 receta = random.choice(list(RECETAS.keys()))
                 nuevo = Pedido(receta)
                 self.__pedidos_espera.append(nuevo)
                 self.__pedidos_generados += 1
-                self.__siguiente_pedido = (DURACION_SERVICIO * FPS - TIEMPO_PRIMER_PEDIDO * FPS) // self.__pedidos_nivel_total
+                self.__siguiente_pedido = (
+                        (DURACION_SERVICIO * FPS - TIEMPO_PRIMER_PEDIDO * FPS) // self.__pedidos_nivel_total)
 
     def __actualizar_pedidos(self):
         activos = []
@@ -217,7 +219,8 @@ class Juego:
                 estacion.poner_contenido(chef.plato_mano)
                 chef.plato_mano = None
             else:
-                if estacion.contenido.nombre == "vacio" and chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:
+                if (estacion.contenido.nombre == "vacio" and chef.plato_mano.nombre
+                        == "vacio" and len(chef.plato_mano.ingredientes) > 0):
                     for i in chef.plato_mano.ingredientes:
                         estacion.contenido.agregar_ingrediente(i)
                     chef.plato_mano.vaciar()

@@ -91,7 +91,8 @@ class Chef:
             self.__direccion = [dx, dy]
             nueva_x = self.__x + dx * VELOCIDAD
             nueva_y = self.__y + dy * VELOCIDAD
-            #para que no parezca que la hitbox del chef es mayor que su dibujo en los bordes le damos 4 pixeles de concesion
+            #para que no parezca que la hitbox del chef es mayor que su dibujo
+            #en los bordes le damos 4 pixeles de concesion
             if (0-4)<= nueva_x <= (LIMITE_LATERAL + 4):
                 self.__x = nueva_x
             if self.__id == 1:

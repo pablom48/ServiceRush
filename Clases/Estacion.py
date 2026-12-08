@@ -122,7 +122,7 @@ class Estacion:
             raise ValueError("el tiempo de preparacion debe ser mayor que 0")
         self.__tiempo_preparacion = tiempo_preparacion
 
-    #y el metodo con el que dibujamos todas las estaciones, en funcion del codigo que le hemos asignado a cada
+    #y el metodo con el que dibujamos todas las estaciones, en funcion del codigo que hemos asignado a cada
     def dibujar(self, alto_tablero=0):
         if self.__codigo in SPRITES_ESTACIONES:
             clave = self.__codigo
@@ -148,7 +148,7 @@ class Estacion:
             if isinstance(self.__contenido, list):
                 i = 0
                 for elemento in self.__contenido:
-                    (dx, dy) = ROTACIONES_INGREDIENTES[i % NUMERO_DE_ROTACIONES]#hacemos un desplazamiento del dibujo, porque sino no se veían los ingredientes cortados
+                    (dx, dy) = ROTACIONES_INGREDIENTES[i % NUMERO_DE_ROTACIONES]
                     elemento.dibujar(x +dx, y+dy)
                     i +=1
 

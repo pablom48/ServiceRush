@@ -9,7 +9,8 @@ import pyxel
 
 from Clases.Ingrediente import *
 from Constantes.Constantes import *
-#creamos la clase plato, con un nombre que va a estar vacio de primeras, e "ingredientes" que va a ser el contenido
+#creamos la clase plato, con un nombre que va a estar vacio de primeras
+# e "ingredientes" que va a ser el contenido
 class Plato:
     def __init__(self):
         self.__nombre = "vacio"
