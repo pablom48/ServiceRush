@@ -128,7 +128,7 @@ SPRITES_PLATO = {
 }
 SPRITES_RECETAS = {
     "gazpacho": (64, 96),
-    "huevos_rotos": (80, 96),
+    "huevos rotos": (80, 96),
     "tortilla": (96, 96),
     "estropeado": (112,96)
 
