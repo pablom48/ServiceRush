@@ -4,12 +4,14 @@ Autor: EYB
 Fecha: 23/11/26
 Carlos III de Madrid
 """
+import random
 import pyxel
 from Clases.Estacion import Estacion
 from Clases.Chef import Chef
 from Constantes.Constantes import *
 from Clases.Ingrediente import Ingrediente
 from Clases.Plato import Plato
+from Clases.Pedido import Pedido
 class Juego:
 
     def __init__(self):
@@ -21,6 +23,10 @@ class Juego:
         self.__tiempo_restante = DURACION_SERVICIO*FPS
         self.__nivel_actual = 1
         self.__pedidos_espera = []
+        self.__estado_juego = "jugando"
+        self.__pedidos_nivel_total = PEDIDOS_NIVEL_INICIAL
+        self.__pedidos_generados = 0
+        self.__siguiente_pedido = FPS*TIEMPO_PRIMER_PEDIDO
         for fila in range(FILAS_COCINA):
             fila_actual = []
             for col in range(COLUMNAS_COCINA):
@@ -38,16 +44,75 @@ class Juego:
     @property
     def tablero(self):
         return self.__tablero
-    def actualizar(self):
-        if self.__tiempo_restante > 0:
-            self.__tiempo_restante -= 1
-        self.__chef1.mover()
-        self.__chef2.mover()
-        if self.__chef1.quiere_actuar():
-            self.__actuar(self.__chef1)
-        if self.__chef2.quiere_actuar():
-            self.__actuar(self.__chef2)
+    @property
+    def puntuacion(self):
+        return self.__puntuacion
+    @property
+    def fallos(self):
+        return self.__fallos
+    @property
+    def tiempo_restante(self):
+        return self.__tiempo_restante
+    @property
+    def nivel_actual(self):
+        return self.__nivel_actual
+    @property
+    def pedidos_espera(self):
+        return self.__pedidos_espera
+    @property
+    def estado_juego(self):
+        return self.__estado_juego
+    @property
+    def pedidos_nivel_total(self):
+        return self.__pedidos_nivel_total
+    @property
+    def pedidos_generados(self):
+        return self.__pedidos_generados
+    @property
+    def siguiente_pedido(self):
+        return self.__siguiente_pedido
 
+    def actualizar(self):
+        if self.__estado_juego == "jugando":
+            if self.__tiempo_restante > 0:
+                self.__tiempo_restante -= 1
+            if self.__tiempo_restante == 0:
+                self.__estado_juego = "fin_nivel"
+            self.__chef1.mover()
+            self.__chef2.mover()
+            if self.__chef1.quiere_actuar():
+                self.__actuar(self.__chef1)
+            if self.__chef2.quiere_actuar():
+                self.__actuar(self.__chef2)
+            self.__generar_pedidos
+            self.__actualizar_pedidos
+
+    def __generar_pedidos(self):
+        if self.__pedidos_generados < self.__pedidos_nivel_total:
+            if self.__siguiente_pedido > 0:
+                self.__siguiente_pedido -= 1
+            if self.__siguiente_pedido == 0 and len(self.__pedidos_espera) < MAX_PEDIDOS_ESPERA:
+                #tuvimos que buscar una forma mas corta de hacer esto para no usar un bucle y entontramos estos comandos:
+                receta = random.choice(list(RECETAS.keys()))
+                nuevo = Pedido(receta)
+                self.__pedidos_espera.append(nuevo)
+                self.__pedidos_generados += 1
+                self.__siguiente_pedido = (DURACION_SERVICIO * FPS - TIEMPO_PRIMER_PEDIDO * FPS) // self.__pedidos_nivel_total
+
+    def __actualizar_pedidos(self):
+        activos = []
+        for pedido in self.__pedidos_espera:
+            pedido.actualizar_tiempo()
+            if pedido.estado == "caducado":
+                self.__fallos += 1
+                self.__puntuacion -= pedido.penalizacion
+                if self.__puntuacion <= 0:
+                    self.__puntuacion = 0
+            if pedido.estado == "activo":
+                activos.append(pedido)
+        self.__pedidos_espera = activos
+        if self.__fallos > MAX_FALLOS:
+            self.__estado_juego = "game_over"
 
     def dibujar(self):
         pyxel.cls(0) # para limpiar la pantalla(si no salia el dibujo mal)
@@ -64,6 +129,10 @@ class Juego:
         pyxel.text(144, 3, f'PTS: {self.__puntuacion}', 16)
         pyxel.text(144,13, f'ERR: {self.__fallos}', 16)
         pyxel.text(144, 23, f'TMP: {self.__tiempo_restante//FPS}', 16)
+        i=0
+        for pedido in self.__pedidos_espera:
+            pedido.pedido.dibujar(2 + i * 46, 2)
+            i+=1
 
     def __dibujar_estaciones(self):
         for fila in range(FILAS_COCINA):
@@ -134,6 +203,25 @@ class Juego:
 
         elif estacion.tipo == "Batidora" or estacion.tipo == "Sarten":
             self.__usar_aparato(chef, estacion)
+        elif estacion.tipo == "Entrega":
+            self.__entregar_plato(self,chef)
+
+    def __entregar_plato(self, chef):
+        if chef.plato_mano.esta_vacio():
+            return None
+        for pedido in self.__pedidos_espera:
+            if pedido.coincide_con_plato(chef.plato_mano) == True:
+                pedido.marcar_completado()
+                self.__puntuacion += pedido.puntos
+                self.__pedidos_espera.remove(pedido)
+                chef.plato_mano = None
+                return True
+            chef.plato_mano = None
+            self.__fallos +=1
+            if self.__fallos > MAX_FALLOS:
+                self.__estado_juego = "game_over"
+            return False
+
     def __usar_tabla(self, chef, estacion):
         if estacion.esta_libre():
             if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:

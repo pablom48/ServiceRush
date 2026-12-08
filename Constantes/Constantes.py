@@ -131,8 +131,9 @@ SPRITES_RECETAS = {
     "huevos rotos": (80, 96),
     "tortilla": (96, 96),
     "estropeado": (112,96)
-
 }
+NUMERO_DE_ROTACIONES = 5
+ROTACIONES_INGREDIENTES =[(0,-3),(0,0),(3,0),(0,3),(-3,0)]
 
 CODIGOS_A_TIPO = {
     "CE": "Cajon",
@@ -161,3 +162,6 @@ CODIGOS_A_INGREDIENTE = {
 ESTADOS_PEDIDO = ["activo","completado","caducado"]
 ESTADOS = ["crudo", "cortado","triturado","cocinado"]
 PUEDE_CORTAR = ["chorizo","patata","cebolla","tomate"]
+
+TAMANO_COMANDA_X = 44
+TAMANO_COMANDA_Y = 28

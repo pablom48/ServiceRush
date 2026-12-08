@@ -6,6 +6,7 @@ Carlos III de Madrid
 """
 #importamos los archivos que necesitamos
 import pyxel
+
 from Clases.Ingrediente import *
 from Constantes.Constantes import *
 #creamos la clase plato, con un nombre que va a estar vacio de primeras, e "ingredientes" que va a ser el contenido
@@ -68,7 +69,7 @@ class Plato:
                     return nombre
         return None
 
-    def dibujar(self,x , y):
+    def dibujar(self,x , y,):
         if self.__nombre in RECETAS or self.__nombre == "estropeado":
             u = SPRITES_PLATO[self.__nombre][0]
             v = SPRITES_PLATO[self.__nombre][1]
@@ -78,8 +79,9 @@ class Plato:
                 u = SPRITES_PLATO["vacio"][0]
                 v = SPRITES_PLATO["vacio"][1]
                 pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA, 0)
-                desplazamiento = 0
+                i = 0
                 for ing in self.__ingredientes:
-                    ing.dibujar(x + desplazamiento, y)
-                    desplazamiento = desplazamiento + 3
+                    (dx, dy) = ROTACIONES_INGREDIENTES[i % NUMERO_DE_ROTACIONES]
+                    ing.dibujar(x +dx, y+dy)
+                    i+=1
 

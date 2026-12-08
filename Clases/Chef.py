@@ -127,7 +127,7 @@ class Chef:
             u, v = SPRITES_CHEFS_PLATO[tipo]
         if orientacion != "frente":
             if self.__plato_mano is not None:
-                self.__plato_mano.dibujar(self.__x, self.__y - 4)
+                self.__plato_mano.dibujar(self.__x, self.__y - 4,)
         #por ultimo los dibujamos en su posicion
         pyxel.blt(self.__x, self.__y, 0, u, v, CASILLA, CASILLA, 0)
         if orientacion == "frente":

@@ -4,6 +4,8 @@ Autor: EYB
 Fecha: 26/11/26
 Carlos III de Madrid
 """
+import pyxel
+
 from Clases.Plato import Plato
 from Constantes.Constantes import *
 class Pedido:
@@ -71,3 +73,21 @@ class Pedido:
                 if plato_entregado.nombre == self.__receta:
                     return True
         return False
+    def dibujar(self,x,y):
+        pyxel.rect(x,y,TAMANO_COMANDA_X,TAMANO_COMANDA_Y, 9)
+        (u,v) = SPRITES_PLATO[self.__receta]
+        pyxel.blt(x+1, y+1,0, u, v, CASILLA,CASILLA,0)
+        for i in self.__ingredientes:
+            u = 18
+            (u,v) = SPRITES_INGREDIENTES[i]
+            pyxel.blt(x + u, y + 1, 0, u, v, CASILLA, CASILLA, 0)
+            u +=7
+        ancho_barra = int(40 * self.__tiempo_restante / self.__tiempo_maximo)
+        if self.__tiempo_restante > (self.__tiempo_maximo*2)/3:
+            color = 40
+        if self.__tiempo_maximo/3 < self.__tiempo_restante < self.__tiempo_maximo*2/3:
+            color = 32
+        if self.__tiempo_restante < self.__tiempo_maximo/3:
+            color = 16
+        pyxel.rect(x + 2, y + 24, ancho_barra, 2, color)
+
