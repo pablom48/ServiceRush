@@ -74,20 +74,22 @@ class Pedido:
                     return True
         return False
     def dibujar(self,x,y):
-        pyxel.rect(x,y,TAMANO_COMANDA_X,TAMANO_COMANDA_Y, 9)
+        pyxel.rect(x,y,TAMANO_COMANDA_X,TAMANO_COMANDA_Y, 37)
         (u,v) = SPRITES_PLATO[self.__receta]
+        pyxel.rect(x,y,TAMANO_COMANDA_X,3, 35)
+        pyxel.rect(x+18,y + 4,TAMANO_COMANDA_X -20,CASILLA +2 , 8)
         pyxel.blt(x+1, y+1,0, u, v, CASILLA,CASILLA,0)
+        desp = 18
         for i in self.__ingredientes:
-            u = 18
             (u,v) = SPRITES_INGREDIENTES[i]
-            pyxel.blt(x + u, y + 1, 0, u, v, CASILLA, CASILLA, 0)
-            u +=7
+            pyxel.blt(x + desp, y + 4, 0, u, v, CASILLA, CASILLA, 0)
+            desp +=7
         ancho_barra = int(40 * self.__tiempo_restante / self.__tiempo_maximo)
-        if self.__tiempo_restante > (self.__tiempo_maximo*2)/3:
+        if self.__tiempo_restante >= (self.__tiempo_maximo*2)/3:
             color = 40
-        if self.__tiempo_maximo/3 < self.__tiempo_restante < self.__tiempo_maximo*2/3:
+        elif self.__tiempo_maximo/3 <= self.__tiempo_restante <= self.__tiempo_maximo*2/3:
             color = 32
-        if self.__tiempo_restante < self.__tiempo_maximo/3:
+        elif self.__tiempo_restante <= self.__tiempo_maximo/3:
             color = 16
         pyxel.rect(x + 2, y + 24, ancho_barra, 2, color)
 

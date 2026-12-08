@@ -84,8 +84,27 @@ class Juego:
                 self.__actuar(self.__chef1)
             if self.__chef2.quiere_actuar():
                 self.__actuar(self.__chef2)
-            self.__generar_pedidos
-            self.__actualizar_pedidos
+            self.__generar_pedidos()
+            self.__actualizar_pedidos()
+        elif self.__estado_juego == "fin_nivel":
+            if pyxel.btnp(pyxel.KEY_RETURN):
+                self.__siguiente_nivel()
+
+    def __siguiente_nivel(self):
+        self.__nivel_actual += 1
+        self.__tiempo_restante = DURACION_SERVICIO * FPS
+        self.__pedidos_espera = []
+        self.__pedidos_nivel_total = PEDIDOS_NIVEL_INICIAL + (self.__nivel_actual - 1)
+        self.__pedidos_generados = 0
+        self.__siguiente_pedido = FPS * TIEMPO_PRIMER_PEDIDO
+        for fila in range(FILAS_COCINA):
+            for col in range(COLUMNAS_COCINA):
+                estacion = self.__tablero[fila][col]
+                if estacion is not None:
+                    estacion.retirar_contenido()
+        self.__chef1 = Chef(1)
+        self.__chef2 = Chef(2)
+        self.__estado_juego = "jugando"
 
     def __generar_pedidos(self):
         if self.__pedidos_generados < self.__pedidos_nivel_total:
@@ -131,8 +150,22 @@ class Juego:
         pyxel.text(144, 23, f'TMP: {self.__tiempo_restante//FPS}', 16)
         i=0
         for pedido in self.__pedidos_espera:
-            pedido.pedido.dibujar(2 + i * 46, 2)
+            pedido.dibujar(2 + i * 46, 2)
             i+=1
+        if self.__estado_juego == "fin_nivel":
+            pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -60, 120, 120, 35)
+            pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 45, 120, 105, 37)
+            text1 = "SIGUIENTE SERVICIO"
+            pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 -30, text1, 61)
+            text2 = f'NIVEL {self.__nivel_actual} COMPLETADO'
+            pyxel.text(ANCHO//2-len(text2)*2, ALTO_TOTAL//2 ,text2 , 61)
+            text3 = "PARA CONTINUAR PULSE ENTER"
+            pyxel.text(ANCHO // 2 - len(text3)*2, ALTO_TOTAL // 2 + 10, text3, 61)
+        if self.__estado_juego == "game_over":
+            pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -60, 120, 120, 14)
+            pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 45, 120, 105, 15)
+            text1 = "GAME OVER"
+            pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 , text1, 1)
 
     def __dibujar_estaciones(self):
         for fila in range(FILAS_COCINA):
@@ -204,7 +237,7 @@ class Juego:
         elif estacion.tipo == "Batidora" or estacion.tipo == "Sarten":
             self.__usar_aparato(chef, estacion)
         elif estacion.tipo == "Entrega":
-            self.__entregar_plato(self,chef)
+            self.__entregar_plato(chef)
 
     def __entregar_plato(self, chef):
         if chef.plato_mano.esta_vacio():
@@ -216,11 +249,11 @@ class Juego:
                 self.__pedidos_espera.remove(pedido)
                 chef.plato_mano = None
                 return True
-            chef.plato_mano = None
-            self.__fallos +=1
-            if self.__fallos > MAX_FALLOS:
-                self.__estado_juego = "game_over"
-            return False
+        chef.plato_mano = None
+        self.__fallos +=1
+        if self.__fallos >= MAX_FALLOS:
+            self.__estado_juego = "game_over"
+        return False
 
     def __usar_tabla(self, chef, estacion):
         if estacion.esta_libre():
