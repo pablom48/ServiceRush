@@ -32,7 +32,7 @@ class Ingrediente:
             raise ValueError("El estado no es uno de los permitidos")
         self.__estado = estado
 
-    def dibujar(self, x, y, dx=0, dy=0):
+    def dibujar(self, x, y):
         if (self.__nombre,self.__estado) in SPRITES_INGREDIENTES:
 
             dibujo = SPRITES_INGREDIENTES[(self.__nombre,self.__estado)]

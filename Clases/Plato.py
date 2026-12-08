@@ -69,7 +69,7 @@ class Plato:
                     return nombre
         return None
 
-    def dibujar(self,x , y,):
+    def dibujar(self,x , y):
         if self.__nombre in RECETAS or self.__nombre == "estropeado":
             u = SPRITES_PLATO[self.__nombre][0]
             v = SPRITES_PLATO[self.__nombre][1]

@@ -78,6 +78,7 @@ class Juego:
                 self.__tiempo_restante -= 1
             if self.__tiempo_restante == 0:
                 self.__estado_juego = "fin_nivel"
+                return
             self.__chef1.mover()
             self.__chef2.mover()
             if self.__chef1.quiere_actuar():
@@ -130,7 +131,7 @@ class Juego:
             if pedido.estado == "activo":
                 activos.append(pedido)
         self.__pedidos_espera = activos
-        if self.__fallos > MAX_FALLOS:
+        if self.__fallos >= MAX_FALLOS:
             self.__estado_juego = "game_over"
 
     def dibujar(self):
@@ -153,19 +154,19 @@ class Juego:
             pedido.dibujar(2 + i * 46, 2)
             i+=1
         if self.__estado_juego == "fin_nivel":
-            pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -60, 120, 120, 35)
-            pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 45, 120, 105, 37)
+            pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -44, 120, 120, 35)
+            pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 29, 120, 105, 37)
             text1 = "SIGUIENTE SERVICIO"
-            pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 -30, text1, 61)
+            pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 -14, text1, 61)
             text2 = f'NIVEL {self.__nivel_actual} COMPLETADO'
-            pyxel.text(ANCHO//2-len(text2)*2, ALTO_TOTAL//2 ,text2 , 61)
+            pyxel.text(ANCHO//2-len(text2)*2, ALTO_TOTAL//2 -4,text2 , 61)
             text3 = "PARA CONTINUAR PULSE ENTER"
-            pyxel.text(ANCHO // 2 - len(text3)*2, ALTO_TOTAL // 2 + 10, text3, 61)
+            pyxel.text(ANCHO // 2 - len(text3)*2, ALTO_TOTAL // 2 + 26, text3, 61)
         if self.__estado_juego == "game_over":
-            pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -60, 120, 120, 14)
-            pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 45, 120, 105, 15)
+            pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -44, 120, 120, 14)
+            pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 29, 120, 105, 15)
             text1 = "GAME OVER"
-            pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 , text1, 1)
+            pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 +16, text1, 1)
 
     def __dibujar_estaciones(self):
         for fila in range(FILAS_COCINA):

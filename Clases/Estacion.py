@@ -146,9 +146,10 @@ class Estacion:
                     v = receta[1]
                     pyxel.blt(x, y,0, u, v, CASILLA, CASILLA, 0)
             if isinstance(self.__contenido, list):
-                desplazamiento = 0
-                for elemento in self.__contenido:  #hacemos un desplazamiento del dibujo, porque sino no se veían los ingredientes cortados
-                    elemento.dibujar(x + desplazamiento, y)
-                    desplazamiento = desplazamiento + 3
+                i = 0
+                for elemento in self.__contenido:
+                    (dx, dy) = ROTACIONES_INGREDIENTES[i % NUMERO_DE_ROTACIONES]#hacemos un desplazamiento del dibujo, porque sino no se veían los ingredientes cortados
+                    elemento.dibujar(x +dx, y+dy)
+                    i +=1
 
 
