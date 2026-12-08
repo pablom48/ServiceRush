@@ -123,3 +123,33 @@ class Juego:
                 return None
             chef.plato_mano.vaciar()
 
+        if estacion.tipo == "Tabla":
+            if estacion.esta_libre():
+                cortados = []
+                restantes = []
+                for elem in chef.plato_mano.ingredientes:
+                    if isinstance(elem, Ingrediente) and elem.nombre in PUEDE_CORTAR:
+                        elem.estado = "cortado"
+                        cortados.append(elem)
+                    else:
+                        restantes.append(elem)
+                if len(cortados) > 0:
+                    estacion.poner_contenido(cortados)
+                    chef.plato_mano.ingredientes = restantes
+            elif not estacion.esta_libre() and chef.plato_mano.esta_vacio():
+                contenido_tabla = estacion.retirar_contenido()
+                if isinstance(contenido_tabla, list):
+                    for elem in contenido_tabla:
+                        if isinstance(elem, Ingrediente):
+                            chef.plato_mano.agregar_ingrediente(elem)
+        if estacion.tipo == "Batidora" or estacion.tipo == "Sarten":
+            if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:
+                if estacion.tipo == "Batidora":
+                    aparato = "batidora"
+                else:
+                    aparato = "sarten"
+                receta = chef.plato_mano.comprobar_receta(aparato)
+                if receta is not None:
+                    chef.plato_mano.nombre = receta
+                    chef.plato_mano.ingredientes = []
+

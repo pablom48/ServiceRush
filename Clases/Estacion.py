@@ -140,7 +140,9 @@ class Estacion:
             if isinstance(self.__contenido, Plato):
                 self.__contenido.dibujar(x, y)
             if isinstance(self.__contenido, list):
-                for elemento in self.__contenido:
-                    elemento.dibujar(x, y)
+                desplazamiento = 0
+                for elemento in self.__contenido:  #hacemos un desplazamiento del dibujo, porque sino no se veían los ingredientes cortados
+                    elemento.dibujar(x + desplazamiento, y)
+                    desplazamiento = desplazamiento + 3
 
 

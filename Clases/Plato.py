@@ -73,11 +73,13 @@ class Plato:
             u = SPRITES_PLATO[self.__nombre][0]
             v = SPRITES_PLATO[self.__nombre][1]
             pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA, 0)
-        if self.__nombre == "vacio":
+        elif self.__nombre == "vacio":
             if isinstance(self.__ingredientes, list):
                 u = SPRITES_PLATO["vacio"][0]
                 v = SPRITES_PLATO["vacio"][1]
                 pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA, 0)
-            for i in self.__ingredientes:
-                i.dibujar(x,y)
+                desplazamiento = 0
+                for ing in self.__ingredientes:
+                    ing.dibujar(x + desplazamiento, y)
+                    desplazamiento = desplazamiento + 3
 
