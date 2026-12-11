@@ -12,6 +12,8 @@ from Constantes.Constantes import *
 #creamos la clase plato, con un nombre que va a estar vacio de primeras
 # e "ingredientes" que va a ser el contenido
 class Plato:
+    """Representa un plato que primero está vacío, puede acumular ingredientes y formar una receta"""
+
     def __init__(self):
         self.__nombre = "vacio"
         self.__ingredientes = []
@@ -57,9 +59,12 @@ class Plato:
         else:
             raise TypeError ("no es un ingrediente")
 
+    #vacía el plato sin ingredientes.
     def vaciar(self):
         self.__ingredientes = []
         self.__nombre = "vacio"
+
+    #si cumple los requisitos de la receta devuelve el nombre de la receta
     def comprobar_receta(self,aparato):
         actuales =[]
         for objeto in self.__ingredientes:
@@ -70,6 +75,7 @@ class Plato:
                     return nombre
         return None
 
+    #dibuja el plato tal como esté: completado o estropeado, o con los ingredientes
     def dibujar(self,x , y):
         if self.__nombre in RECETAS or self.__nombre == "estropeado":
             u = SPRITES_PLATO[self.__nombre][0]
@@ -80,6 +86,8 @@ class Plato:
                 u = SPRITES_PLATO["vacio"][0]
                 v = SPRITES_PLATO["vacio"][1]
                 pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA, 0)
+
+                #establecemos un desplazamiento a la hora de dibujar los ingredientes en el plato, ya que sino no se distinguen ya que se solaparian.
                 i = 0
                 for ing in self.__ingredientes:
                     (dx, dy) = ROTACIONES_INGREDIENTES[i % NUMERO_DE_ROTACIONES]

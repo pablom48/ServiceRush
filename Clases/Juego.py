@@ -14,6 +14,8 @@ from Clases.Plato import Plato
 from Clases.Pedido import Pedido
 class Juego:
 
+    """Se encarga de gestionar la partida, el tablero, los chefs y los pedidos"""
+
     def __init__(self):
         self.__tablero = []
         self.__chef1 = Chef(1)
@@ -27,6 +29,8 @@ class Juego:
         self.__pedidos_nivel_total = PEDIDOS_NIVEL_INICIAL
         self.__pedidos_generados = 0
         self.__siguiente_pedido = FPS*TIEMPO_PRIMER_PEDIDO
+
+        #crea la matriz del mapa de cocina a partir de MAPA_COCINA en la clase de constantes
         for fila in range(FILAS_COCINA):
             fila_actual = []
             for col in range(COLUMNAS_COCINA):
@@ -41,6 +45,8 @@ class Juego:
                     fila_actual.append(estacion)
             self.__tablero.append(fila_actual)
 
+
+    #getters para las distintas variables dentro de la partida
     @property
     def tablero(self):
         return self.__tablero
@@ -72,6 +78,8 @@ class Juego:
     def siguiente_pedido(self):
         return self.__siguiente_pedido
 
+
+    #va actualizando la partida y lo que se presenta de forma visual de forma constante
     def actualizar(self):
         if self.__estado_juego == "jugando":
             if self.__tiempo_restante > 0:
@@ -91,6 +99,7 @@ class Juego:
             if pyxel.btnp(pyxel.KEY_RETURN):
                 self.__siguiente_nivel()
 
+    #establece los cambios necesarios para el siguiente nivel, reinicia variables como el temporizador, pedidos, contenido y posición
     def __siguiente_nivel(self):
         self.__nivel_actual += 1
         self.__tiempo_restante = DURACION_SERVICIO * FPS
@@ -107,6 +116,7 @@ class Juego:
         self.__chef2 = Chef(2)
         self.__estado_juego = "jugando"
 
+    #crea pedidos nuevos a lo largo del nivel hasta que se llega al máximo o límite en espera
     def __generar_pedidos(self):
         if self.__pedidos_generados < self.__pedidos_nivel_total:
             if self.__siguiente_pedido > 0:
@@ -121,6 +131,7 @@ class Juego:
                 self.__siguiente_pedido = (
                         (DURACION_SERVICIO * FPS - TIEMPO_PRIMER_PEDIDO * FPS) // self.__pedidos_nivel_total)
 
+    #actualiza el estado de los pedidos activos, aplica penalizaciones y analiza la posibilidad de seguir jugando
     def __actualizar_pedidos(self):
         activos = []
         for pedido in self.__pedidos_espera:
@@ -136,6 +147,8 @@ class Juego:
         if self.__fallos >= MAX_FALLOS:
             self.__estado_juego = "game_over"
 
+
+    #llama a los métodos para dibujar las distintas partes del juego: tablero, suelo, estaciones y chefs.
     def dibujar(self):
         pyxel.cls(0) # para limpiar la pantalla(si no salia el dibujo mal)
         self.__dibujar_suelo_cocina()
@@ -144,7 +157,7 @@ class Juego:
         self.__chef2.dibujar()
         self.__dibujar_tablero_superior()
 
-
+    #dibuja la parte superior, con las puntuaciones, pedidos y tiempo
     def __dibujar_tablero_superior(self):
         pyxel.rect(0,0, ANCHO, ALTO_TABLERO, 11)
         pyxel.line(0, ALTO_TABLERO - 1, ANCHO, ALTO_TABLERO - 1, 9)
@@ -170,6 +183,8 @@ class Juego:
             text1 = "GAME OVER"
             pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 +16, text1, 1)
 
+
+    #dibuja las estaciones acorde a su posición en el tablero
     def __dibujar_estaciones(self):
         for fila in range(FILAS_COCINA):
             for col in range(COLUMNAS_COCINA):
@@ -177,6 +192,7 @@ class Juego:
                 if estacion is not None:
                     estacion.dibujar(ALTO_TABLERO)
 
+    #rellena el área de la cocina con el suelo de los sprites.
     def __dibujar_suelo_cocina(self):
         suelo_u, suelo_v = SPRITES_ESTACIONES["SU"]
         for fila in range(FILAS_COCINA):
@@ -203,6 +219,8 @@ class Juego:
         else:
             self.__actuar_con_plato(chef, estacion)
 
+
+    #se encarga de cuando el chef recoge un plato nuevo de la pila, o uno que esté en la encimera
     def __actuar_sin_plato(self, chef, estacion):
         if estacion.tipo == "Pila":
             plato = Plato()
@@ -213,6 +231,8 @@ class Juego:
         else:
             return None
 
+
+    #controla el dejar, cortar, cocinar, tirar o entregar según la estación en frente del chef
     def __actuar_con_plato(self, chef, estacion):
         if estacion.tipo == "Encimera" or estacion.tipo == "Paso":
             if estacion.esta_libre():
@@ -226,6 +246,7 @@ class Juego:
                     chef.plato_mano.vaciar()
 
         elif estacion.tipo == "Cajon":
+            #añade al plato un ingediente del cajón
             if chef.plato_mano.nombre == "vacio":
                 if estacion.ingrediente_fijo is not None:
                     ingrediente = Ingrediente(estacion.ingrediente_fijo)
@@ -243,6 +264,8 @@ class Juego:
         elif estacion.tipo == "Entrega":
             self.__entregar_plato(chef)
 
+
+    #verifica si el plato entregado coincide con el pedido, controla la puntuación
     def __entregar_plato(self, chef):
         if chef.plato_mano.esta_vacio():
             return None
@@ -253,12 +276,16 @@ class Juego:
                 self.__pedidos_espera.remove(pedido)
                 chef.plato_mano = None
                 return True
+
+        #si no coincidese suma fallo
         chef.plato_mano = None
         self.__fallos +=1
         if self.__fallos >= MAX_FALLOS:
             self.__estado_juego = "game_over"
         return False
 
+
+    #corta los ingredientes que se pueden cortar en la tabla o coge los que están ya cortados
     def __usar_tabla(self, chef, estacion):
         if estacion.esta_libre():
             if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:
@@ -276,6 +303,8 @@ class Juego:
                     if isinstance(elem, Ingrediente):
                         chef.plato_mano.agregar_ingrediente(elem)
 
+
+    #combrueba la receta que requiere batidora o sartén y si los ingredientes coinciden, su output es el plato final
     def __usar_aparato(self, chef, estacion):
         if estacion.esta_libre():
             if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:

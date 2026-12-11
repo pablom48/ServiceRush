@@ -6,7 +6,10 @@ from Clases.Plato import Plato
 from Clases.Ingrediente import *
 from Constantes.Constantes import *
 class Estacion:
+    """Va  a ser: un cajón, una tabla, un aparato o una encimera"""
+
     def __init__(self, tipo:str, fila:int, columna:int, codigo:str):
+        #validamos que los tipos estén dentro de los permitidos
         if not isinstance(fila, int) or not isinstance(columna, int):
             raise TypeError("La fila y la columna deben de ser enteros")
         if tipo not in ESTACIONES:
@@ -33,7 +36,6 @@ class Estacion:
         self.__tipo = tipo
 
     #getter y setter de la fila y columna en la que está la estación.
-    #tupla con la x y la y inicial y la final
     @property
     def fila(self) -> int:
         return self.__fila
@@ -42,6 +44,7 @@ class Estacion:
         return self.__columna
 
     #definimos un metodo que asigna un ingrediente fijo a la estación si esta es un cajón
+    #getter y setter del ingrediente fijo
     @property
     def ingrediente_fijo(self):
         if self.tipo == "Cajon":
@@ -60,6 +63,7 @@ class Estacion:
         self.__ingrediente_fijo = ingrediente_fijo
 
     #definimos un metodo para asignar un elemento en una casilla si esta puede tener elementos encima
+    #getter y setter del contenido en la estación
     @property
     def contenido(self):
         return self.__contenido
@@ -122,7 +126,7 @@ class Estacion:
             raise ValueError("el tiempo de preparacion debe ser mayor que 0")
         self.__tiempo_preparacion = tiempo_preparacion
 
-    #y el metodo con el que dibujamos todas las estaciones, en funcion del codigo que hemos asignado a cada
+    #el metodo con el que dibujamos todas las estaciones, en funcion del codigo que hemos asignado a cada
     def dibujar(self, alto_tablero=0):
         if self.__codigo in SPRITES_ESTACIONES:
             clave = self.__codigo

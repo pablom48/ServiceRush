@@ -9,6 +9,8 @@ import pyxel
 from Clases.Plato import Plato
 from Constantes.Constantes import *
 class Pedido:
+    #representa un pedido que deben crear entre los 2 chefs, con sus características y requisitos incluyendo: los ingredientes, puntos, tiempo y estado
+
     def __init__(self, nombre_receta:str):
         if not isinstance(nombre_receta, (str)):
             raise TypeError("El nombre debe ser un string")
@@ -22,6 +24,7 @@ class Pedido:
         self.__tiempo_restante = (RECETAS[nombre_receta]["tiempo"]*FPS)
         self.__estado = "activo"
 
+    #getters de la receta, puntos y tiempo (sin setter porque no pueden cambiar)
     @property
     def receta(self):
         return self.__receta
@@ -37,6 +40,8 @@ class Pedido:
     @property
     def tiempo_maximo(self):
         return self.__tiempo_maximo
+
+    #getter y setter del tiempo restante, validando que no sea negativo
     @property
     def tiempo_restante(self):
         return self.__tiempo_restante
@@ -47,6 +52,8 @@ class Pedido:
         if tiempo_restante < 0:
             raise ValueError("El tiempo debe ser mayor o igual a cero")
         self.__tiempo_restante = tiempo_restante
+
+    #getter y setter del estado del pedido
     @property
     def estado(self):
         return self.__estado
@@ -58,21 +65,27 @@ class Pedido:
             raise ValueError("El estado no es valido")
         self.__estado = estado
 
+    #va reduciendo el tiempo que queda para completar el pedido, y si no da tiempo lo marca como caducado
     def actualizar_tiempo(self):
         if self.__estado == "activo":
             self.__tiempo_restante -= 1
             if self.__tiempo_restante <= 0:
                 self.__estado = "caducado"
 
+    #marca el pedido como completado, cambia su estado
     def marcar_completado(self):
         if self.__estado == "activo":
             self.__estado = "completado"
+
+    #comprueba si el plato entregado coincide con la receta del pedido
     def coincide_con_plato(self, plato_entregado):
         if isinstance(plato_entregado, Plato):
             if plato_entregado.tiene_receta() == True:
                 if plato_entregado.nombre == self.__receta:
                     return True
         return False
+
+    #dibuja el pedido en la parte superior, con su imagen y la imagen de los ingredientes necesarios, y el tiempo máximo
     def dibujar(self,x,y):
         pyxel.rect(x,y,TAMANO_COMANDA_X,TAMANO_COMANDA_Y, 37)
         (u,v) = SPRITES_PLATO[self.__receta]

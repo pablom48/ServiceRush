@@ -6,6 +6,8 @@ import pyxel
 from Constantes.Constantes import *
 #creamos la clase ingredientes
 class Ingrediente:
+    #representa un ingrediente con su nombre y estado
+
     #en el innit definimos el nombre, el estado (que por default es crudo)
     #hemos quitado las coordenadas de ingrediente porque nunca van sueltos, solo se usan en dibujar
     def __init__(self, nombre:str):
@@ -32,6 +34,7 @@ class Ingrediente:
             raise ValueError("El estado no es uno de los permitidos")
         self.__estado = estado
 
+    #dibuja el sprite de cada ingrediente considerando su nombre y estado
     def dibujar(self, x, y):
         if (self.__nombre,self.__estado) in SPRITES_INGREDIENTES:
 

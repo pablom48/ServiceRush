@@ -7,10 +7,13 @@ from Constantes.Constantes import *
 from Clases.Plato import Plato
 #creamos la clase con los atributos en el init
 class Chef:
+    """Representa a los 2 chefs del juego"""
     def __init__(self, identificador:int):
         if identificador not in (1, 2):
             raise ValueError('El identificador debe ser 1 o 2')
         self.__id = identificador
+
+        #establece la posición inicial y la dirección
         if identificador == 1:
             col_ini, fila_ini = POS_INICIAL_01
             direccion = [0,1]
@@ -55,7 +58,7 @@ class Chef:
     def y(self):
         return self.__y
 
-        # metodo casilla_frontal para saber que tiene delante el chef
+    # metodo casilla_frontal para saber que tiene delante el chef, a la hora de intereactuar usando Shift
     @property
     def casilla_frontal(self):
         columna_actual = (self.__x + CASILLA //2) // CASILLA
@@ -67,7 +70,7 @@ class Chef:
     #creamos la accion de movimiento de los chefs
     def mover(self):
         dx, dy = 0, 0
-        #elegimos las teclas en función del cheff que sea
+        #elegimos las teclas en función del chef que sea
         if self.__id ==1:
             if pyxel.btn(pyxel.KEY_W):
                 dy = -1
@@ -86,7 +89,7 @@ class Chef:
                 dx = -1
             elif pyxel.btn(pyxel.KEY_RIGHT):
                 dx = 1
-        #ahora establecemos los limites del tablero, si se va a salir no se mueve
+        #establecemos los limites del tablero, si se va a salir no se mueve
         if (dx != 0 or dy != 0):
             self.__direccion = [dx, dy]
             nueva_x = self.__x + dx * VELOCIDAD
@@ -126,11 +129,16 @@ class Chef:
             u, v = SPRITES_CHEFS[tipo]
         else:
             u, v = SPRITES_CHEFS_PLATO[tipo]
+
+        #se dibuja antes del chef y un poco arriba para que parezca que hay profundidad
         if orientacion != "frente":
             if self.__plato_mano is not None:
                 self.__plato_mano.dibujar(self.__x, self.__y - 4)
-        #por ultimo los dibujamos en su posicion
+
         pyxel.blt(self.__x, self.__y, 0, u, v, CASILLA, CASILLA, 0)
+
+        #por ultimo los dibujamos en su posicion
+        #si mira de frente se dibuja después del chef y más abajo para que se pueda ver por delante
         if orientacion == "frente":
             if self.__plato_mano is not None:
                 self.__plato_mano.dibujar(self.__x, self.__y + 8)
