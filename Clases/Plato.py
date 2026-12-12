@@ -69,6 +69,7 @@ class Plato:
         actuales =[]
         for objeto in self.__ingredientes:
             actuales.append((objeto.nombre, objeto.estado))
+        #comprobamos que la receta cuadre con la de los libros, para eso ordenamos ambas listas con sorted
         for nombre in RECETAS:
             if aparato == RECETAS[nombre]["aparato"]:
                 if sorted(actuales) == sorted(RECETAS[nombre]["ingredientes"]):

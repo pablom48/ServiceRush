@@ -107,7 +107,7 @@ SPRITES_CHEFS_PLATO ={
     (2, "derecha"): (96, 16),
     (2, "izquierda"): (112, 16),
 }
-
+#mas sprites de los ingretientes ahora
 SPRITES_INGREDIENTES ={
     ("tomate", "crudo"): (0, 32),
     ("tomate", "cortado"): (16, 96),
@@ -119,7 +119,7 @@ SPRITES_INGREDIENTES ={
     ("chorizo", "cortado"): (48, 96),
     ("huevo", "crudo"): (32, 32)
 }
-
+#ponemos aqui la ubicación de los sprites de los platos y recetas
 SPRITES_PLATO = {
     "vacio": (48, 32),
     "tortilla": (16, 64),
@@ -133,9 +133,11 @@ SPRITES_RECETAS = {
     "tortilla": (96, 96),
     "estropeado": (112,96)
 }
+#las rotaciones y posiciones para que los ingredientes no se alineen perfectos, y se vean mejor
 NUMERO_DE_ROTACIONES = 5
 ROTACIONES_INGREDIENTES =[(0,-3),(0,0),(3,0),(0,3),(-3,0)]
 
+#la traducción de las abreviaturas del mapa
 CODIGOS_A_TIPO = {
     "CE": "Cajon",
     "HU": "Cajon",
@@ -152,7 +154,6 @@ CODIGOS_A_TIPO = {
     "PR": "Pared",
     "PS": "Paso",
 }
-
 CODIGOS_A_INGREDIENTE = {
     "CE": "cebolla",
     "HU": "huevo",
@@ -160,9 +161,17 @@ CODIGOS_A_INGREDIENTE = {
     "PA": "patata",
     "TO": "tomate",
 }
+#los estados de pedido, y los alimentos que se pueden cortar
 ESTADOS_PEDIDO = ["activo","completado","caducado"]
 ESTADOS = ["crudo", "cortado","triturado","cocinado"]
 PUEDE_CORTAR = ["chorizo","patata","cebolla","tomate"]
 
+#tamaños para los post-its de los pedidos
 TAMANO_COMANDA_X = 44
 TAMANO_COMANDA_Y = 28
+
+#sobre las estrellas
+SPRITES_ESTRELLAS = (32,112)
+
+UMBRAL_3_ESTRELLAS = (75/100)
+UMBRAL_2_ESTRELLAS = (40/100)

@@ -19,7 +19,6 @@ class Estacion:
         self.__columna = columna
         self.__ingrediente_fijo = None
         self.__contenido = None
-        self.__tiempo_preparacion = None
         if codigo is None:
             self.__codigo = tipo
         else:
@@ -35,7 +34,7 @@ class Estacion:
             raise ValueError("Tipo no aceptado")
         self.__tipo = tipo
 
-    #getter y setter de la fila y columna en la que está la estación.
+    #getter de la fila y columna en la que está la estación.
     @property
     def fila(self) -> int:
         return self.__fila
@@ -111,28 +110,14 @@ class Estacion:
         self.__contenido = None
         return objeto
 
-    #definimos un metodo que asigne un tiempo de cocion a las estaciones que lo necesiten
-    @property
-    def tiempo_preparacion(self):
-        if self.tipo == "Batidora" or self.tipo == "Sarten":
-            return self.__tiempo_preparacion
-        else:
-            return None
-    @tiempo_preparacion.setter
-    def tiempo_preparacion(self, tiempo_preparacion):
-        if tiempo_preparacion is not None and not isinstance(tiempo_preparacion, int):
-            raise TypeError("El tiempo del preparacion debe ser un numero de segundos o None")
-        if tiempo_preparacion is not None and tiempo_preparacion < 0 :
-            raise ValueError("el tiempo de preparacion debe ser mayor que 0")
-        self.__tiempo_preparacion = tiempo_preparacion
-
     #el metodo con el que dibujamos todas las estaciones, en funcion del codigo que hemos asignado a cada
     def dibujar(self, alto_tablero=0):
+        #diferenciamos por si es un cajon que hay 5 sprites distintos segun en tipo
         if self.__codigo in SPRITES_ESTACIONES:
             clave = self.__codigo
         else:
             clave = self.__tipo
-
+        #dibujamos con la columna y fila del mapa
         dibujo = SPRITES_ESTACIONES[clave]
         u = dibujo[0]
         v = dibujo[1]
@@ -140,7 +125,9 @@ class Estacion:
         y_cocina = self.__fila * CASILLA
         y = y_cocina + alto_tablero
         pyxel.blt(x, y, 0, u, v, CASILLA, CASILLA)
+        #dibujamos tambien el contenido, importante que sea despues que la estación o se taparía
         if self.__contenido is not None:
+            #diferentes si son platos, ingredientes o recetas
             if isinstance(self.__contenido, Plato):
                 self.__contenido.dibujar(x, y)
             if isinstance(self.__contenido, str):

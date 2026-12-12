@@ -87,6 +87,7 @@ class Pedido:
 
     #dibuja el pedido en la parte superior, con su imagen y la imagen de los ingredientes necesarios, y el tiempo máximo
     def dibujar(self,x,y):
+        #dibujamos las comandas en forma de postit amarillo, con los rectangulos, la receta y sus ingredientes
         pyxel.rect(x,y,TAMANO_COMANDA_X,TAMANO_COMANDA_Y, 37)
         (u,v) = SPRITES_PLATO[self.__receta]
         pyxel.rect(x,y,TAMANO_COMANDA_X,3, 35)
@@ -97,6 +98,7 @@ class Pedido:
             (u,v) = SPRITES_INGREDIENTES[i]
             pyxel.blt(x + desp, y + 4, 0, u, v, CASILLA, CASILLA, 0)
             desp +=7
+        #además, añadimos una barra de tiempo para saber cuanto queda, que cambia de color para avisar
         ancho_barra = int(40 * self.__tiempo_restante / self.__tiempo_maximo)
         if self.__tiempo_restante >= (self.__tiempo_maximo*2)/3:
             color = 40

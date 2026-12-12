@@ -25,11 +25,11 @@ class Juego:
         self.__tiempo_restante = DURACION_SERVICIO*FPS
         self.__nivel_actual = 1
         self.__pedidos_espera = []
-        self.__estado_juego = "jugando"
+        self.__estado_juego = "inicio"
         self.__pedidos_nivel_total = PEDIDOS_NIVEL_INICIAL
         self.__pedidos_generados = 0
         self.__siguiente_pedido = FPS*TIEMPO_PRIMER_PEDIDO
-
+        self.__puntos_nivel = 0
         #crea la matriz del mapa de cocina a partir de MAPA_COCINA en la clase de constantes
         for fila in range(FILAS_COCINA):
             fila_actual = []
@@ -77,15 +77,24 @@ class Juego:
     @property
     def siguiente_pedido(self):
         return self.__siguiente_pedido
+    @property
+    def puntos_nivel(self):
+        return self.__puntos_nivel
 
 
     #va actualizando la partida y lo que se presenta de forma visual de forma constante
     def actualizar(self):
-        if self.__estado_juego == "jugando":
+        #si el estado es el comienzo, solo esta la opción de empezar una partida nueva
+        if self.__estado_juego == "inicio":
+            if pyxel.btnp(pyxel.KEY_RETURN):
+                self.__estado_juego = "jugando"
+        #si estamos, tenemos que llamar a todas las acciones grandes que mueven el juego
+        elif self.__estado_juego == "jugando":
             if self.__tiempo_restante > 0:
                 self.__tiempo_restante -= 1
             if self.__tiempo_restante == 0:
                 self.__estado_juego = "fin_nivel"
+                pyxel.play(0, 4)
                 return
             self.__chef1.mover()
             self.__chef2.mover()
@@ -95,11 +104,20 @@ class Juego:
                 self.__actuar(self.__chef2)
             self.__generar_pedidos()
             self.__actualizar_pedidos()
+        #si se termina el nivel, se puede seguir o salir
         elif self.__estado_juego == "fin_nivel":
             if pyxel.btnp(pyxel.KEY_RETURN):
                 self.__siguiente_nivel()
+            if pyxel.btnp(pyxel.KEY_ESCAPE):
+                pyxel.quit()
+        #si terminamos la partida, se puede salir o empezar otra
+        elif self.__estado_juego == "game_over":
+            if pyxel.btnp(pyxel.KEY_RETURN):
+                self.__reiniciar_partida()
+            if pyxel.btnp(pyxel.KEY_ESCAPE):
+                pyxel.quit()
 
-    #establece los cambios necesarios para el siguiente nivel, reinicia variables como el temporizador, pedidos, contenido y posición
+    #establecemos los cambios necesarios para el siguiente nivel, reinicia variables como el temporizador, pedidos, contenido y posición
     def __siguiente_nivel(self):
         self.__nivel_actual += 1
         self.__tiempo_restante = DURACION_SERVICIO * FPS
@@ -107,11 +125,14 @@ class Juego:
         self.__pedidos_nivel_total = PEDIDOS_NIVEL_INICIAL + (self.__nivel_actual - 1)
         self.__pedidos_generados = 0
         self.__siguiente_pedido = FPS * TIEMPO_PRIMER_PEDIDO
+        self.__puntos_nivel = 0
+        #con este bucle limpiamos todas las estaciones
         for fila in range(FILAS_COCINA):
             for col in range(COLUMNAS_COCINA):
                 estacion = self.__tablero[fila][col]
                 if estacion is not None:
                     estacion.retirar_contenido()
+        #colocamos a los chefs en su sitio
         self.__chef1 = Chef(1)
         self.__chef2 = Chef(2)
         self.__estado_juego = "jugando"
@@ -137,8 +158,10 @@ class Juego:
         for pedido in self.__pedidos_espera:
             pedido.actualizar_tiempo()
             if pedido.estado == "caducado":
+                pyxel.play(0, 3)
                 self.__fallos += 1
                 self.__puntuacion -= pedido.penalizacion
+                self.__puntos_nivel -= pedido.penalizacion
                 if self.__puntuacion <= 0:
                     self.__puntuacion = 0
             if pedido.estado == "activo":
@@ -146,6 +169,7 @@ class Juego:
         self.__pedidos_espera = activos
         if self.__fallos >= MAX_FALLOS:
             self.__estado_juego = "game_over"
+            pyxel.play(0, 4)
 
 
     #llama a los métodos para dibujar las distintas partes del juego: tablero, suelo, estaciones y chefs.
@@ -234,6 +258,7 @@ class Juego:
 
     #controla el dejar, cortar, cocinar, tirar o entregar según la estación en frente del chef
     def __actuar_con_plato(self, chef, estacion):
+        #si es encimera se puede dejar el plato
         if estacion.tipo == "Encimera" or estacion.tipo == "Paso":
             if estacion.esta_libre():
                 estacion.poner_contenido(chef.plato_mano)
@@ -244,21 +269,22 @@ class Juego:
                     for i in chef.plato_mano.ingredientes:
                         estacion.contenido.agregar_ingrediente(i)
                     chef.plato_mano.vaciar()
-
+        #si es un cajon se puede coger el ingrediente que contenga
         elif estacion.tipo == "Cajon":
             #añade al plato un ingediente del cajón
             if chef.plato_mano.nombre == "vacio":
                 if estacion.ingrediente_fijo is not None:
                     ingrediente = Ingrediente(estacion.ingrediente_fijo)
                     chef.plato_mano.agregar_ingrediente(ingrediente)
+        #si es la basura, vaciamos el plato
         elif estacion.tipo == "Basura":
             if chef.plato_mano.nombre == "vacio" and chef.plato_mano.ingredientes == []:
                 return None
             chef.plato_mano.vaciar()
-
+        #si es la tabla llamamos a su metodo propio
         elif estacion.tipo == "Tabla":
             self.__usar_tabla(chef, estacion)
-
+        #y con la batidora y entrega tambien llamamos a sus metodos
         elif estacion.tipo == "Batidora" or estacion.tipo == "Sarten":
             self.__usar_aparato(chef, estacion)
         elif estacion.tipo == "Entrega":
@@ -271,8 +297,10 @@ class Juego:
             return None
         for pedido in self.__pedidos_espera:
             if pedido.coincide_con_plato(chef.plato_mano) == True:
+                pyxel.play(0, 2)
                 pedido.marcar_completado()
                 self.__puntuacion += pedido.puntos
+                self.__puntos_nivel += pedido.puntos
                 self.__pedidos_espera.remove(pedido)
                 chef.plato_mano = None
                 return True
@@ -280,8 +308,12 @@ class Juego:
         #si no coincidese suma fallo
         chef.plato_mano = None
         self.__fallos +=1
+        #para no reproducir 2 sonidos si perdemos el juego, ponemos otro if para el sonido de fallo
+        if self.__fallos < MAX_FALLOS:
+            pyxel.play(0, 3)
         if self.__fallos >= MAX_FALLOS:
             self.__estado_juego = "game_over"
+            pyxel.play(0, 4)
         return False
 
 
@@ -290,12 +322,16 @@ class Juego:
         if estacion.esta_libre():
             if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:
                 en_tabla = []
+                #si los ingredientes se pueden cortar se cortan instantaneos, si no se colocan y ya.
+                #ponemos sonido de corte
                 for elemento in chef.plato_mano.ingredientes:
                     if elemento.nombre in PUEDE_CORTAR:
                         elemento.estado = "cortado"
                     en_tabla.append(elemento)
                 estacion.poner_contenido(en_tabla)
+                pyxel.play(0,0)
                 chef.plato_mano.vaciar()
+        #si ya estan los ingredientes cortados se recogen
         elif not estacion.esta_libre() and chef.plato_mano.esta_vacio():
             contenido_tabla = estacion.retirar_contenido()
             if isinstance(contenido_tabla, list):
@@ -307,20 +343,55 @@ class Juego:
     #combrueba la receta que requiere batidora o sartén y si los ingredientes coinciden, su output es el plato final
     def __usar_aparato(self, chef, estacion):
         if estacion.esta_libre():
+            #usamos la batidora o la sarten, y usamos los diccionarios para comprobar als recetas
             if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) > 0:
                 if estacion.tipo == "Batidora":
                     aparato = "batidora"
                 else:
                     aparato = "sarten"
                 receta = chef.plato_mano.comprobar_receta(aparato)
+                #si acierta la receta te la crea, si la fallas te crea la receta estropeada
                 if receta is not None:
                     estacion.poner_contenido(receta)
+                    pyxel.play(0, 1)
                     chef.plato_mano.ingredientes = []
                 if receta is None:
                     estacion.poner_contenido("estropeado")
                     chef.plato_mano.ingredientes = []
+                    pyxel.play(0, 3)
+        # si la estacion ya tiene una receta hecha, la coge con el plato
         else:
             if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) == 0:
                 chef.plato_mano.nombre = estacion.contenido
                 estacion.retirar_contenido()
+
+    #aqui creamos un metodo para calcular las estrellas dadas al finalizar el nivel
+    def __calcular_estrellas(self):
+        porcentaje = self.__puntos_nivel / (self.__pedidos_nivel_total * 11)
+        if porcentaje > UMBRAL_3_ESTRELLAS:
+            return 3
+        elif porcentaje > UMBRAL_2_ESTRELLAS:
+            return 2
+        else:
+            return 1
+    #ambien tenemos que hacer un metodo que reinicie el juego si se quiere empezar de cero
+    def __reiniciar_partida(self):
+        #casi lo mismo que siguiente nivel, pero reiniciamos algun contador mas (puntos totales...)
+        self.__puntuacion = 0
+        self.__puntos_nivel = 0
+        self.__fallos = 0
+        self.__nivel_actual = 1
+        self.__pedidos_nivel_total = PEDIDOS_NIVEL_INICIAL
+        self.__pedidos_generados = 0
+        self.__tiempo_restante = DURACION_SERVICIO * FPS
+        self.__pedidos_espera = []
+        self.__siguiente_pedido = FPS * TIEMPO_PRIMER_PEDIDO
+        for fila in range(FILAS_COCINA):
+            for col in range(COLUMNAS_COCINA):
+                estacion = self.__tablero[fila][col]
+                if estacion is not None:
+                    estacion.retirar_contenido()
+        self.__chef1 = Chef(1)
+        self.__chef2 = Chef(2)
+        self.__estado_juego = "jugando"
 
