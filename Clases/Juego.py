@@ -180,6 +180,8 @@ class Juego:
         self.__chef1.dibujar()
         self.__chef2.dibujar()
         self.__dibujar_tablero_superior()
+        if self.__estado_juego == "inicio":
+            self.__dibujar_pantalla_inicio()
 
     #dibuja la parte superior, con las puntuaciones, pedidos y tiempo
     def __dibujar_tablero_superior(self):
@@ -192,33 +194,49 @@ class Juego:
         for pedido in self.__pedidos_espera:
             pedido.dibujar(2 + i * 46, 2)
             i+=1
+        #añadimos aqui para dibujar la pantalla de dinal de nivel y de game over
         if self.__estado_juego == "fin_nivel":
+            #dibujamos un pistit grande con el texto que queremos poner
             pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -44, 120, 120, 35)
             pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 29, 120, 105, 37)
             text1 = "SIGUIENTE SERVICIO"
             pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 -14, text1, 61)
-            text2 = f'NIVEL {self.__nivel_actual} COMPLETADO, PUNTOS: {self.__puntuacion}'
+            #ponemos los puntos y el nivel
+            text2 = (f'NIVEL {self.__nivel_actual} COMPLETADO PUNTOS: {self.__puntuacion}')
             pyxel.text(ANCHO//2-len(text2)*2, ALTO_TOTAL//2 -4,text2 , 61)
             u, v = SPRITES_ESTRELLAS
-            for u in range(self.__calcular_estrellas()):
-                pyxel.blt(ANCHO//2 - 40 + u*20, ALTO_TOTAL//2, 0, u, v, CASILLA, CASILLA, 0)
-            text3 = "PARA CONTINUAR PULSE ENTER      PARA SALIR PULSE ESC"
+            #dibujamos las estrellas conseguidas
+            for i in range(self.__calcular_estrellas()):
+                pyxel.blt(ANCHO//2 - 40 + i*20, ALTO_TOTAL//2 + 7, 0, u, v, CASILLA, CASILLA, 0)
+            text3 = ("PARA CONTINUAR PULSE ENTER")
             pyxel.text(ANCHO // 2 - len(text3)*2, ALTO_TOTAL // 2 + 26, text3, 61)
+            text3 = ("PARA SALIR PULSE ESC")
+            pyxel.text(ANCHO // 2 - len(text3) * 2, ALTO_TOTAL // 2 + 34, text3, 61)
+            #creamos la pantalla de game over en rojo y negro en vez de amarillo
         if self.__estado_juego == "game_over":
             pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -44, 120, 120, 14)
             pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 29, 120, 105, 15)
             text1 = "GAME OVER"
-            pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 +16, text1, 1)
-            text3 = "PARA REINICIAR PULSE ENTER      PARA SALIR PULSE ESC"
-            pyxel.text(ANCHO // 2 - len(text3) * 2, ALTO_TOTAL // 2 + 26, text3, 1)
+            pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 -16, text1, 1)
+            text3 = ("PARA REINICIAR PULSE ENTER")
+            pyxel.text(ANCHO // 2 - len(text3) * 2, ALTO_TOTAL // 2 + 36, text3, 1)
+            text3 = ("PARA SALIR PULSE ESC")
+            pyxel.text(ANCHO // 2 - len(text3) * 2, ALTO_TOTAL // 2 + 44, text3, 1)
+            u, v = SPRITES_ESTRELLAS
+            for i in range(self.__calcular_estrellas()):
+                pyxel.blt(ANCHO//2 - 40 + i*20, ALTO_TOTAL//2 + 7, 0, u, v, CASILLA, CASILLA, 0)
     #creamos un metodo para la pantalla de inicio
+
     def __dibujar_pantalla_inicio(self):
         pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 44, 120, 120, 35)
         pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 29, 120, 105, 37)
         text1 = "SERVICE RUSH"
         pyxel.text(ANCHO // 2 - len(text1) * 2, ALTO_TOTAL // 2 - 14, text1, 61)
-        text2 = f'CHEF1 : WASD Y LSHIFT          CHEF2: FELCHAS Y RSHIFT'
-        pyxel.text(ANCHO // 2 - len(text2) * 2, ALTO_TOTAL // 2 - 4, text2, 61)
+        text2 = ('CHEF1 : WASD Y LSHIFT')
+        pyxel.text(ANCHO // 2 - len(text2) * 2, ALTO_TOTAL // 2 , text2, 61)
+        text2 = ('CHEF2: FLECHAS Y RSHIFT')
+        pyxel.text(ANCHO // 2 - len(text2) * 2, ALTO_TOTAL // 2 + 8, text2, 61)
+
         text3 = "PARA COMENZAR PULSE ENTER"
         pyxel.text(ANCHO // 2 - len(text3) * 2, ALTO_TOTAL // 2 + 26, text3, 61)
 
