@@ -94,7 +94,7 @@ class Juego:
                 self.__tiempo_restante -= 1
             if self.__tiempo_restante == 0:
                 self.__estado_juego = "fin_nivel"
-                pyxel.play(0, 4)
+                pyxel.play(0, SONIDO_FIN_NIVEL)
                 return
             self.__chef1.mover()
             self.__chef2.mover()
@@ -158,7 +158,7 @@ class Juego:
         for pedido in self.__pedidos_espera:
             pedido.actualizar_tiempo()
             if pedido.estado == "caducado":
-                pyxel.play(0, 3)
+                pyxel.play(0, SONIDO_ESTROPEADO)
                 self.__fallos += 1
                 self.__puntuacion -= pedido.penalizacion
                 self.__puntos_nivel -= pedido.penalizacion
@@ -169,7 +169,7 @@ class Juego:
         self.__pedidos_espera = activos
         if self.__fallos >= MAX_FALLOS:
             self.__estado_juego = "game_over"
-            pyxel.play(0, 4)
+            pyxel.play(0, SONIDO_ESTROPEADO)
 
 
     #llama a los métodos para dibujar las distintas partes del juego: tablero, suelo, estaciones y chefs.
@@ -197,16 +197,30 @@ class Juego:
             pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 29, 120, 105, 37)
             text1 = "SIGUIENTE SERVICIO"
             pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 -14, text1, 61)
-            text2 = f'NIVEL {self.__nivel_actual} COMPLETADO'
+            text2 = f'NIVEL {self.__nivel_actual} COMPLETADO, PUNTOS: {self.__puntuacion}'
             pyxel.text(ANCHO//2-len(text2)*2, ALTO_TOTAL//2 -4,text2 , 61)
-            text3 = "PARA CONTINUAR PULSE ENTER"
+            u, v = SPRITES_ESTRELLAS
+            for u in range(self.__calcular_estrellas()):
+                pyxel.blt(ANCHO//2 - 40 + u*20, ALTO_TOTAL//2, 0, u, v, CASILLA, CASILLA, 0)
+            text3 = "PARA CONTINUAR PULSE ENTER      PARA SALIR PULSE ESC"
             pyxel.text(ANCHO // 2 - len(text3)*2, ALTO_TOTAL // 2 + 26, text3, 61)
         if self.__estado_juego == "game_over":
             pyxel.rect(ANCHO//2 - 60, ALTO_TOTAL//2 -44, 120, 120, 14)
             pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 29, 120, 105, 15)
             text1 = "GAME OVER"
             pyxel.text(ANCHO//2-len(text1)*2, ALTO_TOTAL//2 +16, text1, 1)
-
+            text3 = "PARA REINICIAR PULSE ENTER      PARA SALIR PULSE ESC"
+            pyxel.text(ANCHO // 2 - len(text3) * 2, ALTO_TOTAL // 2 + 26, text3, 1)
+    #creamos un metodo para la pantalla de inicio
+    def __dibujar_pantalla_inicio(self):
+        pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 44, 120, 120, 35)
+        pyxel.rect(ANCHO // 2 - 60, ALTO_TOTAL // 2 - 29, 120, 105, 37)
+        text1 = "SERVICE RUSH"
+        pyxel.text(ANCHO // 2 - len(text1) * 2, ALTO_TOTAL // 2 - 14, text1, 61)
+        text2 = f'CHEF1 : WASD Y LSHIFT          CHEF2: FELCHAS Y RSHIFT'
+        pyxel.text(ANCHO // 2 - len(text2) * 2, ALTO_TOTAL // 2 - 4, text2, 61)
+        text3 = "PARA COMENZAR PULSE ENTER"
+        pyxel.text(ANCHO // 2 - len(text3) * 2, ALTO_TOTAL // 2 + 26, text3, 61)
 
     #dibuja las estaciones acorde a su posición en el tablero
     def __dibujar_estaciones(self):
@@ -297,7 +311,7 @@ class Juego:
             return None
         for pedido in self.__pedidos_espera:
             if pedido.coincide_con_plato(chef.plato_mano) == True:
-                pyxel.play(0, 2)
+                pyxel.play(0, SONIDO_ENTREGA)
                 pedido.marcar_completado()
                 self.__puntuacion += pedido.puntos
                 self.__puntos_nivel += pedido.puntos
@@ -308,12 +322,9 @@ class Juego:
         #si no coincidese suma fallo
         chef.plato_mano = None
         self.__fallos +=1
-        #para no reproducir 2 sonidos si perdemos el juego, ponemos otro if para el sonido de fallo
-        if self.__fallos < MAX_FALLOS:
-            pyxel.play(0, 3)
+        pyxel.play(0, SONIDO_ESTROPEADO)
         if self.__fallos >= MAX_FALLOS:
             self.__estado_juego = "game_over"
-            pyxel.play(0, 4)
         return False
 
 
@@ -329,7 +340,7 @@ class Juego:
                         elemento.estado = "cortado"
                     en_tabla.append(elemento)
                 estacion.poner_contenido(en_tabla)
-                pyxel.play(0,0)
+                pyxel.play(0,SONIDO_CORTAR)
                 chef.plato_mano.vaciar()
         #si ya estan los ingredientes cortados se recogen
         elif not estacion.esta_libre() and chef.plato_mano.esta_vacio():
@@ -353,12 +364,12 @@ class Juego:
                 #si acierta la receta te la crea, si la fallas te crea la receta estropeada
                 if receta is not None:
                     estacion.poner_contenido(receta)
-                    pyxel.play(0, 1)
+                    pyxel.play(0, SONIDO_RECETA)
                     chef.plato_mano.ingredientes = []
                 if receta is None:
                     estacion.poner_contenido("estropeado")
                     chef.plato_mano.ingredientes = []
-                    pyxel.play(0, 3)
+                    pyxel.play(0, SONIDO_ESTROPEADO)
         # si la estacion ya tiene una receta hecha, la coge con el plato
         else:
             if chef.plato_mano.nombre == "vacio" and len(chef.plato_mano.ingredientes) == 0:
