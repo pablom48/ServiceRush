@@ -117,7 +117,8 @@ class Juego:
             if pyxel.btnp(pyxel.KEY_ESCAPE):
                 pyxel.quit()
 
-    #establecemos los cambios necesarios para el siguiente nivel, reinicia variables como el temporizador, pedidos, contenido y posición
+    #establecemos los cambios necesarios para el siguiente nivel
+    #reiniciamos las variables como el temporizador, pedidos, contenido y posición
     def __siguiente_nivel(self):
         self.__nivel_actual += 1
         self.__tiempo_restante = DURACION_SERVICIO * FPS
@@ -137,7 +138,7 @@ class Juego:
         self.__chef2 = Chef(2)
         self.__estado_juego = "jugando"
 
-    #crea pedidos nuevos a lo largo del nivel hasta que se llega al máximo o límite en espera
+    #creamos pedidos nuevos a lo largo del nivel hasta que se llega al máximo o límite en espera
     def __generar_pedidos(self):
         if self.__pedidos_generados < self.__pedidos_nivel_total:
             if self.__siguiente_pedido > 0:
@@ -152,7 +153,7 @@ class Juego:
                 self.__siguiente_pedido = (
                         (DURACION_SERVICIO * FPS - TIEMPO_PRIMER_PEDIDO * FPS) // self.__pedidos_nivel_total)
 
-    #actualiza el estado de los pedidos activos, aplica penalizaciones y analiza la posibilidad de seguir jugando
+    #actualizamos el estado de los pedidos activos, aplica penalizaciones y analiza la posibilidad de seguir jugando
     def __actualizar_pedidos(self):
         activos = []
         for pedido in self.__pedidos_espera:
@@ -183,7 +184,7 @@ class Juego:
         if self.__estado_juego == "inicio":
             self.__dibujar_pantalla_inicio()
 
-    #dibuja la parte superior, con las puntuaciones, pedidos y tiempo
+    #dibujamos la parte superior, con las puntuaciones, pedidos y tiempo
     def __dibujar_tablero_superior(self):
         pyxel.rect(0,0, ANCHO, ALTO_TABLERO, 11)
         pyxel.line(0, ALTO_TABLERO - 1, ANCHO, ALTO_TABLERO - 1, 9)
@@ -369,7 +370,7 @@ class Juego:
                         chef.plato_mano.agregar_ingrediente(elem)
 
 
-    #combrueba la receta que requiere batidora o sartén y si los ingredientes coinciden, su output es el plato final
+    #combrueba la receta que requiere batidora o sartén y si los ingredientes coinciden, y al final saca el plato final
     def __usar_aparato(self, chef, estacion):
         if estacion.esta_libre():
             #usamos la batidora o la sarten, y usamos los diccionarios para comprobar als recetas
